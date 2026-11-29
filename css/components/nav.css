@@ -15,9 +15,9 @@
   min-height: 68px;
   padding-inline: 14px 12px;
   border-radius: 34px;
+  /* no backdrop-filter: view-transition-name on .nav makes it a backdrop root, so a blur here saw
+     nothing behind the pill (no visible effect) yet cost two extra GPU passes on every scroll frame */
   background: var(--glass);
-  -webkit-backdrop-filter: blur(24px) saturate(1.6);
-  backdrop-filter: blur(24px) saturate(1.6);
   box-shadow: var(--sh-nav), inset 0 1px 0 var(--glass-rim);
 }
 
