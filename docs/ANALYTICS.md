@@ -9,10 +9,11 @@ The site uses two analytics services:
 
 This document covers the Firebase part. The code lives in:
 
-- `js/firebase-config.js`: the Firebase web config (public identifiers, empty until the project is set up)
+- `js/firebase-config.js`: the Firebase web config (public identifiers; project `shifa-doctor-staging`,
+  web app "Shifa Landing")
 - `js/analytics.js`: consent handling, SDK loading, the event catalogue, `window.ShifaAnalytics`
 - `tests/analytics.test.mjs`: dependency-free tests (`node tests/analytics.test.mjs`)
-- `docs/analytics-i18n-proposal.json`: proposed banner and Privacy Policy text (en, de, ru, uz)
+- `js/translations.js`, `js/lang/*.js`: banner text (`cookie.*`) and Privacy Policy text (`privacy.*`)
 - `.htaccess`: Content-Security-Policy sources for the SDK
 
 ## What is collected, and when
@@ -109,10 +110,10 @@ pass; anything else is dropped.
 | `language_change` | `language` (`en`, `de`, `ru`, `uz`) | visitor switches language |
 | `theme_change` | `theme` (`light`, `dark`) | visitor toggles the theme |
 | `cta_click` | `cta`, `page_id` | a main call-to-action button is clicked (`cta` = a fixed id) |
-| `feature_select` | `audience`, `feature` | a feature tab/card is chosen (`audience` e.g. `patient`, `doctor`) |
+| `feature_select` | `audience`, `feature` | a showcase tab is chosen (`audience`: `patients`, `doctors`; `feature`: the tab id from `SHOWCASES` in `main.js`) |
 | `booking_demo_slot` | `visit_type` | a slot is picked in the booking demo |
-| `twin_proposal` | `action` | interaction with the digital-twin proposal (e.g. `open`, `accept`, `dismiss`) |
-| `contact_form_submit` | `result` (`success`, `error`, ...) | after the contact form request returns; never form content |
+| `twin_proposal` | `action` (`accept`, `change`, `reject`) | a button on the digital-twin proposal is clicked |
+| `contact_form_submit` | `result` (`sent`, `error`, `invalid`) | after the contact form request returns, or when validation fails before sending; never form content |
 
 Custom parameters show up in GA4 reports only after they are registered as **custom dimensions**
 (GA4 → Admin → Custom definitions → Create custom dimension, scope "Event"): `page_id`, `language`,
@@ -149,7 +150,8 @@ Custom parameters show up in GA4 reports only after they are registered as **cus
 
 ## Verifying (Firebase DebugView)
 
-1. Set a real config, deploy to a test location (or serve locally: `python3 -m http.server`).
+1. With the config in `js/firebase-config.js`, deploy to a test location (or serve locally:
+   `python3 -m http.server`).
 2. Open `https://<host>/?debug_analytics=1#home`. The flag turns on `console.debug` output
    (`[analytics] ...`, one line per accepted event) and passes `debug_mode: true` to GA, which routes
    the events to **Firebase console → Analytics → DebugView** (also GA4 → Admin → DebugView).
@@ -210,10 +212,10 @@ named `firebase-js-sdk-policy`; this matters only if the CSP ever adds `trusted-
 
 ## Privacy Policy and banner text (DRAFT)
 
-> **DRAFT: the proposed Privacy Policy text in `docs/analytics-i18n-proposal.json` must be reviewed
-> and approved by the company's lawyer before launch.** It was written by a developer, not a lawyer.
+> **DRAFT: the Privacy Policy and banner text in the translation tables must be reviewed and
+> approved by the company's lawyer before launch.** It was written by a developer, not a lawyer.
 
-`docs/analytics-i18n-proposal.json` has `{ en, de, ru, uz }` objects with the new values for:
+The text lives in `js/translations.js` (English) and `js/lang/de.js`, `ru.js`, `uz.js`, under these keys:
 
 - Banner: `cookie.title`, `cookie.body`, `cookie.accept`, `cookie.decline`, `cookie.link`, and the new
   `cookie.settings` (footer link "Cookie settings").
@@ -221,15 +223,15 @@ named `firebase-js-sdk-policy`; this matters only if the CSP ever adds `trusted-
   2.2 unchanged; 2.3 analytics rewritten, new 2.4 Google Analytics for Firebase, local storage moves
   to 2.5), `privacy.s3.items`, `privacy.s4.items`, `privacy.s5.body`, `privacy.s6.items`,
   `privacy.s6.outro`, `privacy.s8.items`.
-- `privacy.s5.body` now contains `<p>`/`<ul>` blocks; the current `renderLegal()` in `main.js` inserts
-  a body with block tags as is, so it renders correctly. `privacy.s6.outro` stays inline text.
+- `privacy.s5.body` contains `<p>`/`<ul>` blocks; `initLegal()` in `main.js` inserts a body with block
+  tags as is, so it renders correctly. `privacy.s6.outro` stays inline text.
 - `privacy.effective` says "December 1, 2026" as a placeholder: set it to the real go-live date in
   all four languages.
 
 ## Legal items to settle before launch
 
-Status as checked on 2026-11-29. The policy and banner text in `docs/analytics-i18n-proposal.json`
-is merged into the translation tables but is still a **draft for the company's lawyer**.
+Status as checked on 2026-11-29. The policy and banner text in the translation tables (`cookie.*`,
+`privacy.*`) is still a **draft for the company's lawyer**.
 
 **Already reflected in the text**
 
