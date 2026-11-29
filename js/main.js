@@ -247,9 +247,15 @@
     const blk = el.closest('.blk');
     let current = 0, timer = 0, userPicked = false, pinned = false;
 
+    // Every tab's copy is rendered (per language) into the same grid cell and only the current one
+    // (.on) is visible, so the panel keeps the height of the longest and the page below does not jump.
+    const showCopy = () => [...copy.children].forEach((c, i) => c.classList.toggle('on', i === current));
     const fillCopy = () => {
-      const bullets = ['b1', 'b2', 'b3'].filter(b => has(keyOf(current, b)));
-      copy.innerHTML = `<h3>${flat(keyOf(current, 'heading'))}</h3><ul>${bullets.map(b => `<li>${CHECK_ICON}<span>${t(keyOf(current, b))}</span></li>`).join('')}</ul>`;
+      copy.innerHTML = set.items.map((_, i) => {
+        const bullets = ['b1', 'b2', 'b3'].filter(b => has(keyOf(i, b)));
+        return `<div><h3>${flat(keyOf(i, 'heading'))}</h3><ul>${bullets.map(b => `<li>${CHECK_ICON}<span>${t(keyOf(i, b))}</span></li>`).join('')}</ul></div>`;
+      }).join('');
+      showCopy();
     };
     const relabel = () => {
       tablist.setAttribute('aria-label', t('ai.' + set.audience));
@@ -277,7 +283,7 @@
       copy.setAttribute('aria-labelledby', tabId(i));
       showOnly(imgs, i);
       copy.classList.add('swap');
-      setTimeout(() => { fillCopy(); copy.classList.remove('swap'); }, reduceMotion ? 0 : 180);
+      setTimeout(() => { showCopy(); copy.classList.remove('swap'); }, reduceMotion ? 0 : 180);
       if (innerWidth < 1000 && el.offsetParent) tablist.scrollTo({ left: tabs[i].offsetLeft - 20, behavior: 'smooth' });
       arm();
     };

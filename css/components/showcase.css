@@ -75,7 +75,19 @@
 }
 
 .show-copy {
+  display: grid;
   transition: opacity 180ms ease, transform 220ms var(--ease-out);
+}
+
+/* main.js renders every tab's copy into one grid cell: the panel is as tall as the longest copy, so
+   switching tabs never moves the page below; only the current one (.on) is visible */
+.show-copy > div {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.show-copy > .on {
+  visibility: visible;
 }
 
 .show-copy.swap {
@@ -119,6 +131,11 @@
   .tabs button {
     flex: initial;
     white-space: normal;
+  }
+
+  /* centred in the cell, so the visible copy sits where it did when the panel took its own height */
+  .show-copy > div {
+    align-self: center;
   }
 
   .show.flip .tabs {

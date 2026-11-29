@@ -294,7 +294,9 @@ See [Feature showcase](#feature-showcase-patients-and-doctors).
 
 `initShowcase()` builds `#show-p` and `#show-d` from `SHOWCASES`: a tablist, a phone with all six
 screenshots stacked, and a tabpanel with the heading and up to three bullets
-(`<audience>.<feature>.heading|b1|b2|b3`). Tabs follow the ARIA tabs pattern: roving `tabindex`,
+(`<audience>.<feature>.heading|b1|b2|b3`). The panel holds the copy of every tab in one grid cell and
+shows only the current one (`.on`), so it is as tall as the longest copy and a tab change (autoplay
+every 5 s on phones) never moves the blocks below. Tabs follow the ARIA tabs pattern: roving `tabindex`,
 arrow keys, Home and End, automatic activation.
 
 Two modes, chosen by `PINNED_QUERY` = `(min-width:1101px) and (min-height:700px)` (the same query
