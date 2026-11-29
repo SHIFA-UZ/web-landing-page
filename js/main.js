@@ -1,170 +1,847 @@
-const I18N = TRANSLATIONS;
+/*
+ * Shifa marketing site: all page behaviour. Vanilla JS, no build step, no modules.
+ *
+ * Load order (index.html, all `defer`): firebase-config.js, analytics.js (optional; exposes
+ * window.ShifaAnalytics), translations.js (English, the global TRANSLATIONS), main.js.
+ * German, Russian and Uzbek (js/lang/<code>.js) are injected on demand by loadLang().
+ * js/theme-init.js runs before paint and applies the saved theme (and ?theme=).
+ *
+ * Layout of this file:
+ *   1. Helpers ........ $, $$, store, emit/on, track(), small HTML builders
+ *   2. i18n ........... t(), loadLang(), setLanguage(), applyLang(), initLanguage()
+ *   3. Features ....... one init*() per widget. Each returns early when its markup is missing
+ *                       and reacts to the events below instead of being called by others.
+ *   4. Consent + analytics ... initConsent(), initTracking()
+ *   5. Router ......... initRouter(): hash routes, legacy hashes, history, focus, title
+ *   6. Entry point .... main() on DOMContentLoaded
+ *
+ * Events, dispatched on document:
+ *   shifa:langchange  { lang }            after a language has been rendered
+ *   shifa:pagechange  { page, previous }  after a page is shown (previous is null on load)
+ *
+ * QA hooks: ?lang=en|de|ru|uz and ?theme=light|dark (not saved).
+ */
 (() => {
-  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const root = document.documentElement, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const store = { get: k => { try { return localStorage.getItem(k); } catch (_) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} } };
-  const qp = new URLSearchParams(location.search); let lang = I18N[qp.get('lang')] ? qp.get('lang') : I18N[store.get('shifa-lang')] ? store.get('shifa-lang') : 'en';
-  const has = k => k in I18N[lang] || k in I18N.en;
-  const t = k => I18N[lang][k] ?? I18N.en[k] ?? k;
-  const flat = k => t(k).replace(/<br\s*\/?>/g, ' ');
-  const parts = k => t(k).split(/<br\s*\/?>/);
-  const img = (n, alt, on) => `<img src="assets/images/screens/${n}.webp" class="${on ? 'on' : ''}" alt="${alt}" decoding="async">`;
-  const check = '<svg width="20" height="20"><use href="#check"/></svg>';
-  const FX = root.dataset.fx === 'plus';
+  'use strict';
 
-  /* ---------- theme ---------- */
-  const saved = qp.get('theme') || store.get('shifa-theme'); if (saved === 'dark' || saved === 'light') root.dataset.theme = saved;
-  $('#theme-toggle').addEventListener('click', () => {
-    const cur = root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    root.dataset.theme = cur === 'dark' ? 'light' : 'dark'; store.set('shifa-theme', root.dataset.theme); delete root.dataset.vt; });
+  /* ======================= 1. Helpers ======================= */
 
-  /* ---------- phones that cycle through real screens ---------- */
-  $$('.phone[data-cycle]').forEach(ph => {
-    const names = ph.dataset.cycle.split(',');
-    ph.innerHTML = '<span class="frame"><span class="scr">' + names.map((n, i) => img(n, ph.dataset.alt, i === 0)).join('') + '</span></span>';
-    if (names.length < 2 || reduce) return;
-    let i = 0; const imgs = $$('img', ph);
-    setInterval(() => { if (!ph.offsetParent) return; imgs[i].classList.remove('on'); i = (i + 1) % imgs.length; imgs[i].classList.add('on'); }, 3200);
-  });
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+  const root = document.documentElement;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const query = new URLSearchParams(location.search);
 
-  /* ---------- feature showcase with autoplay ---------- */
-  const SETS = { p: { alt: 'Shifa patient app: ', cls: '', ns: 'patients', items: [['booking', 'p-book'], ['video', 'p-video'], ['records', 'p-docs'], ['chat', 'p-ai'], ['reminders', 'p-remind'], ['aireports', 'p-report']] },
-                 d: { alt: 'Shifa doctor app: ', cls: ' is-doc', ns: 'doctors', items: [['patients', 'd-patients'], ['analytics', 'd-analytics'], ['prescription', 'd-rx'], ['video', 'd-video'], ['ehr', 'd-ehr'], ['calendar', 'd-cal']] } };
-  const shows = {};
-  for (const [key, set] of Object.entries(SETS)) {
-    const el = $('#show-' + key), K = (it, f) => `${set.ns}.${it[0]}.${f}`;
-    el.innerHTML = `<div class="tabs" role="tablist">${set.items.map((it, i) => `<button role="tab" id="tab-${key}-${i}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}"></button>`).join('')}</div>
-      <div class="show-stage"><div class="disc"></div><div class="phone${set.cls}"><span class="frame"><span class="scr">${set.items.map((it, i) => img(it[1], set.alt + it[0], i === 0)).join('')}</span></span></div></div>
-      <div class="show-copy" role="tabpanel"></div>`;
-    const tabs = $$('[role=tab]', el), imgs = $$('img', el), copy = $('.show-copy', el);
-    let cur = 0, timer, paused = false;
-    const fill = i => { const it = set.items[i]; copy.innerHTML = `<h3>${flat(K(it, 'heading'))}</h3><ul>${['b1', 'b2', 'b3'].filter(b => has(K(it, b))).map(b => `<li>${check}<span>${t(K(it, b))}</span></li>`).join('')}</ul>`; };
-    const labels = () => { tabs.forEach((tb, i) => tb.textContent = flat(K(set.items[i], 'label'))); fill(cur); };
-    const arm = () => { clearTimeout(timer); tabs.forEach(x => x.classList.remove('run')); if (reduce || paused || !el.offsetParent) return; void tabs[cur].offsetWidth; tabs[cur].classList.add('run'); timer = setTimeout(() => pick((cur + 1) % tabs.length), 5000); };
-    const pick = i => { cur = i;
-      tabs.forEach((x, j) => { x.setAttribute('aria-selected', j === i); x.tabIndex = j === i ? 0 : -1; });
-      imgs.forEach((im, j) => im.classList.toggle('on', j === i));
-      copy.classList.add('swap'); setTimeout(() => { fill(i); copy.classList.remove('swap'); }, reduce ? 0 : 180);
-      if (innerWidth < 1000 && el.offsetParent) tabs[i].parentElement.scrollTo({ left: tabs[i].offsetLeft - 20, behavior: 'smooth' });
-      arm(); };
-    tabs.forEach((x, i) => { x.addEventListener('click', () => { paused = true; pick(i); });
-      x.addEventListener('keydown', e => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); paused = true; const n = (i + d + tabs.length) % tabs.length; pick(n); tabs[n].focus(); }); });
-    if (FX && !reduce && matchMedia('(min-width:1101px) and (min-height:700px)').matches) { const blk = el.closest('.blk'); blk.classList.add('scrolly'); paused = true; let tick = false;
-      const span = () => blk.offsetHeight - innerHeight;
-      addEventListener('scroll', () => { if (tick || !el.offsetParent) return; tick = true; requestAnimationFrame(() => { tick = false; if (span() <= 0) return;
-        const p = Math.min(.999, Math.max(0, -blk.getBoundingClientRect().top / span())), i = Math.floor(p * tabs.length); if (i !== cur) pick(i); }); }, { passive: true });
-      tabs.forEach((x, i) => x.addEventListener('click', () => window.scrollTo({ top: blk.getBoundingClientRect().top + scrollY + span() * (i + .5) / tabs.length, behavior: 'smooth' }))); }
-    shows[key] = { arm, labels };
+  // localStorage can throw (private mode, blocked storage): never let that break the page.
+  const store = {
+    get: key => { try { return localStorage.getItem(key); } catch (_) { return null; } },
+    set: (key, value) => { try { localStorage.setItem(key, value); } catch (_) {} },
+  };
+
+  const emit = (name, detail) => document.dispatchEvent(new CustomEvent(name, { detail }));
+  const on = (name, fn) => document.addEventListener(name, fn);
+
+  // Analytics is optional (blocked, not deployed yet, or broken): every call is guarded.
+  // Only ids and enums go in here, never names, emails or other free text.
+  function track(name, params = {}) {
+    try { window.ShifaAnalytics?.track?.(name, params); } catch (_) {}
   }
 
-  /* ---------- pricing + testimonials (rendered from the tables) ---------- */
-  const renderTickets = () => { const f = (p, n) => Array.from({ length: n }, (_, i) => `<li>${check}<span>${t(`pricing.${p}.f${i + 1}`)}</span></li>`).join('');
-    const price = p => `${lang === 'en' ? t(`pricing.${p}.currency`) + t(`pricing.${p}.amount`) : t(`pricing.${p}.amount`) + ' ' + t(`pricing.${p}.currency`)}<small>${t(`pricing.${p}.period`)}</small>`;
-    $('#tickets').innerHTML = [['', 'basic', t('pricing.basic.name'), '', f('basic', 5), price('basic')],
-      [' pro', 'pro', `${t('pricing.pro.name')} <span class="pill">${t('pricing.pro.badge')}</span>`, '', f('pro', 9), price('pro')],
-      ['', 'enterprise', t('pricing.enterprise.name'), `<p class="soft" style="max-width:44em">${t('pricing.enterprise.banner')}</p>`, f('enterprise', 9), t('pricing.enterprise.amount')]]
-      .map(x => `<article class="ticket${x[0]} in" data-r><div class="main"><h3>${x[2]}</h3>${x[3]}<ul>${x[4]}</ul></div><div class="stub"><p class="price">${x[5]}</p><a class="btn" href="#about" data-go="about" data-scroll="contact">${t(`pricing.${x[1]}.cta`)}</a></div></article>`).join(''); };
-  const LOGOS = ['c-dr_mamurov', 'c-bellodente', 'c-billur_dent', 'c-safina_dent'];
-  const renderQuotes = () => { $('#quotes').innerHTML = LOGOS.map((l, i) => `<figure class="quote in" data-r><blockquote>${t(`testimonials.q${i + 1}.text`)}</blockquote><figcaption><img src="assets/images/clinics/${l.slice(2)}.webp" width="200" height="200" loading="lazy" alt=""><span><b>${t(`testimonials.q${i + 1}.name`)}</b><span class="soft">${t(`testimonials.q${i + 1}.clinic`)}</span></span></figcaption></figure>`).join(''); };
+  const CHECK_ICON = '<svg width="20" height="20"><use href="#check"/></svg>';
 
-  /* ---------- live booking ---------- */
-  const SLOTS = ['09:30', '10:30', '11:00', '11:30', '13:00', '13:30', '14:00', '14:30'];
-  const BASE = [['09:10', 'Jasur Karimov', 'clinic', 'r1', 'now'], ['10:00', 'Malika Yusupova', 'video', 'r2', 'confirmed'], ['12:00', 'Shahlo Mirzayeva', 'clinic', 'r3', 'confirmed'], ['16:00', 'Otabek Qodirov', 'clinic', 'r4', 'confirmed']];
-  let booked = null, type = 'clinic', confirmTimer;
-  const rowsEl = $('#rows'), slotsEl = $('#slots'), note = $('#patient-note');
-  const renderRows = () => { const all = booked ? [...BASE, booked].sort((a, b) => a[0].localeCompare(b[0])) : BASE;
-    rowsEl.innerHTML = all.map(r => `<div class="row${r[5] ? ' new' : ''}" style="view-transition-name:${r[5] ? 'newrow' : 'r' + r[0].replace(':', '')}"><time>${r[0]}</time><div><b>${r[1]}</b><span class="d">${t('demo.' + r[2])} · ${t('demo.' + r[3])}</span></div><span class="tag">${t('demo.' + r[4])}</span></div>`).join('');
-    $('#kpi-visits').textContent = all.length;
-    note.textContent = booked ? t('demo.booked').replace('{t}', booked[0]) : t('demo.pick'); };
-  const vt = fn => (document.startViewTransition && !reduce) ? document.startViewTransition(fn) : fn();
-  slotsEl.innerHTML = SLOTS.map(s => `<button id="slot-${s.replace(':', '')}" aria-pressed="false">${s}</button>`).join('');
-  slotsEl.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
-    clearTimeout(confirmTimer); booked = [b.textContent, 'Malika Rahimova', type, 'new', 'requested', true];
-    $$('button', slotsEl).forEach(x => x.setAttribute('aria-pressed', x === b));
-    root.dataset.vt = 'inpage'; vt(renderRows);
-    confirmTimer = setTimeout(() => { booked[4] = 'confirmed'; renderRows(); }, 1400); });
-  const types = { clinic: $('#type-clinic'), video: $('#type-video') };
-  for (const [k, b] of Object.entries(types)) b.addEventListener('click', () => { type = k; Object.values(types).forEach(x => x.setAttribute('aria-pressed', x === b)); if (booked) { booked[2] = k; renderRows(); } });
+  // App screenshot inside a phone frame. Only the visible one is exposed to screen readers.
+  const screenImg = (name, visible, altKey) =>
+    `<img src="assets/images/screens/${name}.webp" class="${visible ? 'on' : ''}" alt=""` +
+    `${altKey ? ` data-i18n-alt="${altKey}"` : ''}${visible ? '' : ' aria-hidden="true"'} decoding="async">`;
 
-  /* ---------- Shifa AI chat: cycles the site's three examples ---------- */
-  const q = $('#chat-q'), a = $('#chat-a'); let chatN = 1, chatT, chatI, chatLoop;
-  const play = animate => { clearTimeout(chatT); clearInterval(chatI); q.textContent = t(`ai.widget.msg${chatN}.user`);
-    const words = t(`ai.widget.msg${chatN}.ai`).split(' ').map(w => `<span class="w${animate ? '' : ' on'}">${w}</span>`).join(' ');
-    if (!animate) { a.innerHTML = words; return; }
-    a.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>';
-    chatT = setTimeout(() => { a.innerHTML = words; const ws = $$('.w', a); let i = 0; chatI = setInterval(() => { if (i >= ws.length) return clearInterval(chatI); ws[i++].classList.add('on'); }, 40); }, 900); };
-  const startChat = () => { if (chatLoop || reduce) return; play(true); chatLoop = setInterval(() => { if (!a.offsetParent) return; chatN = chatN % 3 + 1; play(true); }, 9000); };
+  function showOnly(imgs, index) {
+    imgs.forEach((img, i) => {
+      img.classList.toggle('on', i === index);
+      img.toggleAttribute('aria-hidden', i !== index);
+    });
+  }
 
-  /* ---------- future: twin hotspots, proposal, loop ---------- */
-  const dots = $$('#twin .dot'), hots = $$('#twin .hot'), loop = $$('#loop li'); let hi = 0, li = 0, propKey = null;
-  if (!reduce) setInterval(() => { if (!$('#twin').offsetParent) return;
-    hi = (hi + 1) % 3; dots.forEach((d, i) => d.classList.toggle('on', i === hi)); hots.forEach((h, i) => h.classList.toggle('on', i === hi));
-    }, 2400);
-  const nodes = $$('#ring .node'); let loopHold = 0;
-  const setLoop = i => { li = i; loop.forEach((l, k) => l.classList.toggle('on', k === i)); nodes.forEach((n, k) => { n.classList.toggle('on', k === i); n.classList.toggle('done', k < i); }); $('#ring').style.setProperty('--p', (i + 1) / 5); };
-  [...loop, ...nodes].forEach((el, k) => el.addEventListener('click', () => { loopHold = Date.now() + 12000; setLoop(k % 5); }));
-  if (!reduce) setInterval(() => { if ($('#ring').offsetParent && Date.now() > loopHold) setLoop((li + 1) % 5); }, 3600);
-  $$('.prop-btns button').forEach(b => b.addEventListener('click', () => { propKey = b.dataset.s; $('#prop-status').textContent = t(propKey); }));
+  /* ======================= 2. i18n ======================= */
 
-  /* ---------- contact form (prototype) ---------- */
-  let formKey = null;
-  $('#contact-form').addEventListener('submit', e => { e.preventDefault(); const ok = e.target.checkValidity(); formKey = ok ? 'contact.form.proto' : 'contact.form.invalid';
-    $('#form-msg').textContent = t(formKey); $('#form-msg').style.color = ok ? '' : 'var(--error)'; });
+  const LANGS = ['en', 'de', 'ru', 'uz'];
+  const I18N = typeof TRANSLATIONS === 'object' ? TRANSLATIONS : { en: {} };
+  let lang = 'en';
 
-  /* ---------- motion-plus: next-page bands, pointer tilt ---------- */
-  const NAVKEY = { home: 'nav.product', patients: 'ai.patients', doctors: 'ai.doctors', future: 'nav.future', pricing: 'nav.pricing', about: 'nav.contact' };
-  const SEQ = ['home', 'patients', 'doctors', 'future', 'pricing', 'about'];
-  if (FX) SEQ.forEach((id, i) => { const nx = SEQ[(i + 1) % SEQ.length]; $('#p-' + id).insertAdjacentHTML('beforeend', `<a class="next" href="#${nx}" data-go="${nx}"><span class="wrap" style="display:block"><small data-i18n="nav.next"></small><b><span data-i18n="${NAVKEY[nx]}"></span><svg><use href="#arrow"/></svg></b></span></a>`); });
-  if (FX && !reduce && matchMedia('(hover:hover) and (pointer:fine)').matches) $$('.hero-art,.show-stage').forEach(st => { const fr = () => $('.frame', st);
-    st.addEventListener('pointermove', e => { const f = fr(); if (!f) return; const r = st.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; f.style.transform = `perspective(900px) rotateY(${x * 14}deg) rotateX(${-y * 10}deg)`; });
-    st.addEventListener('pointerleave', () => { const f = fr(); if (f) f.style.transform = ''; }); });
+  // Current language, then English, then the key itself.
+  const t = key => I18N[lang]?.[key] ?? I18N.en[key] ?? key;
+  const has = key => key in (I18N[lang] || {}) || key in I18N.en;
+  const flat = key => t(key).replace(/<br\s*\/?>/g, ' ');
+  const flatEnglish = key => (I18N.en[key] ?? key).replace(/<br\s*\/?>/g, ' ');
+  const lines = key => t(key).split(/<br\s*\/?>/);
 
-  /* ---------- legal pages ---------- */
-  const renderLegal = () => { const secs = [], toc = [];
-    for (let n = 1; n <= 20; n++) { const g = f => has(`privacy.s${n}.${f}`) ? t(`privacy.s${n}.${f}`) : ''; if (!g('heading')) continue;
-      const body = g('body'); toc.push(`<a href="#privacy" data-anchor="pv-${n}">${g('heading')}</a>`);
-      secs.push(`<section id="pv-${n}"><h2>${g('heading')}</h2>${g('intro') && `<p>${g('intro')}</p>`}${body && (/<(p|h3|ul)[ >]/.test(body) ? body : `<p>${body}</p>`)}${g('items') && `<ul>${g('items')}</ul>`}${g('outro') && `<p>${g('outro')}</p>`}</section>`); }
-    $('#legal-doc').innerHTML = `<p class="lede">${t('privacy.lead')}</p>` + secs.join(''); $('#legal-toc').innerHTML = toc.join(''); };
-  document.addEventListener('click', e => { const a = e.target.closest('[data-anchor]'); if (!a) return; e.preventDefault(); e.stopPropagation();
-    $$('.toc a').forEach(x => x.classList.toggle('on', x === a)); document.getElementById(a.dataset.anchor)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); });
-  document.addEventListener('click', e => { const a = e.target.closest('a[data-page]'); if (!a) return; e.preventDefault(); go(a.dataset.page, null, e); });
+  // Puts a translated string into an element and keeps it translated on later language changes
+  // (applyLang re-renders every [data-i18n]). Pass no key to clear it.
+  function setText(el, key) {
+    if (key) { el.dataset.i18n = key; el.innerHTML = t(key); }
+    else { delete el.dataset.i18n; el.textContent = ''; }
+  }
 
-  /* ---------- i18n ---------- */
-  const applyLang = () => { root.lang = lang;
-    $$('[data-i18n]').forEach(el => { const p = el.dataset.part; el.innerHTML = p === undefined ? t(el.dataset.i18n) : (parts(el.dataset.i18n)[+p] ?? ''); });
-    $$('[data-i18n-lines]').forEach(el => { let ls = parts(el.dataset.i18nLines); if (el.dataset.part !== undefined) ls = [ls[+el.dataset.part] ?? ls[0]];
-      el.innerHTML = ls.map(l => `<span class="ln"><span>${l}</span></span>`).join(''); });
-    $$('[data-i18n-ph]').forEach(el => el.placeholder = t(el.dataset.i18nPh));
-    $$('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', t(el.dataset.i18nAria)));
-    $$('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
-    renderTickets(); renderQuotes(); renderLegal(); renderRows(); shows.p.labels(); shows.d.labels(); play(false);
-    if (propKey) $('#prop-status').textContent = t(propKey); if (formKey) $('#form-msg').textContent = t(formKey); };
-  $$('.lang button').forEach(b => b.addEventListener('click', () => { lang = b.dataset.lang; store.set('shifa-lang', lang); applyLang(); }));
+  // Injects js/lang/<code>.js once. Resolves true when the table is there, false on failure
+  // or after 5 s, so the caller can fall back to English.
+  const pendingLangs = {};
+  function loadLang(code) {
+    if (I18N[code]) return Promise.resolve(true);
+    if (!LANGS.includes(code)) return Promise.resolve(false);
+    pendingLangs[code] ||= new Promise(resolve => {
+      const script = document.createElement('script');
+      const done = ok => { clearTimeout(timer); if (!ok) delete pendingLangs[code]; resolve(ok); };
+      const timer = setTimeout(() => done(false), 5000);
+      script.src = `js/lang/${code}.js`;
+      script.onload = () => done(Boolean(I18N[code]));
+      script.onerror = () => { script.remove(); done(false); };
+      document.head.append(script);
+    });
+    return pendingLangs[code];
+  }
 
-  /* ---------- entrances ---------- */
-  const io = 'IntersectionObserver' in window && !reduce ? new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; e.target.classList.add('in'); io.unobserve(e.target);
-    if (e.target.querySelector('#chat')) startChat(); }), { rootMargin: '0px 0px -10% 0px', threshold: 0.06 }) : null;
-  const armPage = page => $$('.blk', page).forEach(b => { $$('[data-r]', b).forEach((el, i) => el.style.setProperty('--i', Math.min(i, 6))); if (io) { b.classList.remove('in'); io.observe(b); } else b.classList.add('in'); });
+  function applyLang(code) {
+    lang = code;
+    root.lang = code;
+    $$('[data-i18n]').forEach(el => {
+      const part = el.dataset.part;
+      el.innerHTML = part === undefined ? t(el.dataset.i18n) : (lines(el.dataset.i18n)[+part] ?? '');
+    });
+    // Headings animate line by line, so each <br>-separated line gets its own span.
+    $$('[data-i18n-lines]').forEach(el => {
+      let ls = lines(el.dataset.i18nLines);
+      if (el.dataset.part !== undefined) ls = [ls[+el.dataset.part] ?? ls[0]];
+      el.innerHTML = ls.map(l => `<span class="ln"><span>${l}</span></span>`).join('');
+    });
+    $$('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+    $$('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', flat(el.dataset.i18nAria)));
+    $$('[data-i18n-alt]').forEach(el => { el.alt = flat(el.dataset.i18nAlt); });
+    $$('button[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === code));
+    emit('shifa:langchange', { lang: code });
+  }
 
-  /* ---------- router ---------- */
-  const ORDER = ['home', 'patients', 'doctors', 'future', 'pricing', 'about', 'privacy', 'delete-account']; let current = null;
-  const show = (id, scrollTo) => { current = id;
-    $$('.page').forEach(p => p.classList.toggle('is-active', p.id === 'p-' + id));
-    $$('.links a').forEach(l => l.dataset.go === id ? l.setAttribute('aria-current', 'page') : l.removeAttribute('aria-current'));
-    const tg = scrollTo && document.getElementById(scrollTo); tg ? tg.scrollIntoView() : window.scrollTo(0, 0);
-    const cl = $('.links a[aria-current]'), lk = $('.links'); if (cl && lk.scrollWidth > lk.clientWidth) lk.scrollLeft = cl.offsetLeft - lk.clientWidth / 2 + cl.offsetWidth / 2;
-    armPage($('#p-' + id)); if (id === 'patients') shows.p.arm(); if (id === 'doctors') shows.d.arm(); };
-  const go = (id, scrollTo, ev, fromPop) => {
-    if (!ORDER.includes(id)) id = 'home';
-    if (id === current) { const tg = scrollTo && document.getElementById(scrollTo); tg ? tg.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }) : window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); return; }
-    root.dataset.nav = ORDER.indexOf(id) < ORDER.indexOf(current) ? 'back' : 'fwd'; delete root.dataset.vt;
-    if (ev) { root.style.setProperty('--cx', ev.clientX + 'px'); root.style.setProperty('--cy', ev.clientY + 'px'); }
-    if (!fromPop) try { current ? history.pushState(null, '', '#' + id) : history.replaceState(null, '', '#' + id); } catch (_) {}
-    (document.startViewTransition && !reduce && current) ? document.startViewTransition(() => show(id, scrollTo)) : show(id, scrollTo);
+  // The latest request wins: a slow German load cannot override a later click on Russian.
+  let langRequest = 0;
+  async function setLanguage(code, { save = false } = {}) {
+    const ticket = ++langRequest;
+    const ok = await loadLang(code);
+    if (ticket !== langRequest) return;
+    if (ok && save) store.set('shifa-lang', code);
+    applyLang(ok ? code : 'en');
+  }
+
+  // Same mapping as the old site: DACH -> German, Uzbekistan -> Russian, everything else English.
+  // Resolves null when the lookup fails, so the next visit tries again.
+  async function detectCountryLang() {
+    try {
+      const res = await fetch('https://api.country.is', { signal: AbortSignal.timeout?.(3000) });
+      const country = String((await res.json()).country || '').toUpperCase();
+      return ['DE', 'AT', 'CH'].includes(country) ? 'de' : country === 'UZ' ? 'ru' : 'en';
+    } catch (_) {
+      return null;
+    }
+  }
+
+  // Default language: ?lang= -> saved choice -> country lookup -> English.
+  function initLanguage() {
+    on('click', e => {
+      const button = e.target.closest('button[data-lang]');
+      if (!button) return;
+      setLanguage(button.dataset.lang, { save: true });
+      track('language_change', { language: button.dataset.lang });
+    });
+
+    const initial = [query.get('lang'), store.get('shifa-lang')].find(code => LANGS.includes(code));
+    if (initial) return setLanguage(initial);
+
+    applyLang('en');
+    const ticket = langRequest;
+    detectCountryLang().then(code => {
+      if (code && ticket === langRequest) setLanguage(code, { save: true });
+    });
+  }
+
+  /* ======================= 3. Features ======================= */
+
+  function initTheme() {
+    const button = $('#theme-toggle');
+    if (!button) return;
+    button.addEventListener('click', () => {
+      const current = root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      const next = current === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = next;
+      store.set('shifa-theme', next);
+      delete root.dataset.vt;
+      track('theme_change', { theme: next });
+    });
+  }
+
+  // Hero phone: cycles through real app screens.
+  function initPhones() {
+    $$('.phone[data-cycle]').forEach(phone => {
+      const names = phone.dataset.cycle.split(',');
+      phone.innerHTML = `<span class="frame"><span class="scr">${names.map((n, i) => screenImg(n, i === 0, phone.dataset.altKey)).join('')}</span></span>`;
+      if (names.length < 2 || reduceMotion) return;
+      const imgs = $$('img', phone);
+      let index = 0;
+      setInterval(() => {
+        if (!phone.offsetParent) return; // page not visible
+        index = (index + 1) % imgs.length;
+        showOnly(imgs, index);
+      }, 3200);
+    });
+  }
+
+  /* ---------- feature showcase (Patients and Doctors pages) ---------- */
+
+  // [feature id (translation key part and analytics value), screenshot]
+  const SHOWCASES = {
+    p: { audience: 'patients', phoneClass: '', altKey: 'a11y.screen.patient',
+      items: [['booking', 'p-book'], ['video', 'p-video'], ['records', 'p-docs'], ['chat', 'p-ai'], ['reminders', 'p-remind'], ['aireports', 'p-report']] },
+    d: { audience: 'doctors', phoneClass: ' is-doc', altKey: 'a11y.screen.doctor',
+      items: [['patients', 'd-patients'], ['analytics', 'd-analytics'], ['prescription', 'd-rx'], ['video', 'd-video'], ['ehr', 'd-ehr'], ['calendar', 'd-cal']] },
   };
-  document.addEventListener('click', e => { const l = e.target.closest('[data-go]'); if (!l) return; e.preventDefault(); go(l.dataset.go, l.dataset.scroll, e); });
-  addEventListener('hashchange', () => go(location.hash.slice(1), null, null, true));
-  addEventListener('popstate', () => go(location.hash.slice(1) || 'home', null, null, true));
-  applyLang();
-  go(location.hash.slice(1) || 'home');
+  const AUTOPLAY_MS = 5000;
+  // Large screens pin the showcase and let scrolling pick the tab (matches site.css).
+  const PINNED_QUERY = matchMedia('(min-width:1101px) and (min-height:700px)');
+
+  function initShowcases() {
+    Object.entries(SHOWCASES).forEach(([key, set]) => initShowcase(key, set));
+  }
+
+  function initShowcase(key, set) {
+    const el = $('#show-' + key);
+    if (!el) return;
+    const keyOf = (i, field) => `${set.audience}.${set.items[i][0]}.${field}`;
+    const tabId = i => `tab-${key}-${i}`;
+    const panelId = `panel-${key}`;
+
+    el.innerHTML =
+      `<div class="tabs" role="tablist">${set.items.map((_, i) =>
+        `<button type="button" role="tab" id="${tabId(i)}" aria-controls="${panelId}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}"></button>`).join('')}</div>
+      <div class="show-stage"><div class="disc"></div><div class="phone${set.phoneClass}"><span class="frame"><span class="scr">${set.items.map((it, i) => screenImg(it[1], i === 0)).join('')}</span></span></div></div>
+      <div class="show-copy" role="tabpanel" id="${panelId}" aria-labelledby="${tabId(0)}" tabindex="0"></div>`;
+
+    const tablist = $('.tabs', el), tabs = $$('[role=tab]', el), imgs = $$('img', el), copy = $('.show-copy', el);
+    const blk = el.closest('.blk');
+    let current = 0, timer = 0, userPicked = false, pinned = false;
+
+    const fillCopy = () => {
+      const bullets = ['b1', 'b2', 'b3'].filter(b => has(keyOf(current, b)));
+      copy.innerHTML = `<h3>${flat(keyOf(current, 'heading'))}</h3><ul>${bullets.map(b => `<li>${CHECK_ICON}<span>${t(keyOf(current, b))}</span></li>`).join('')}</ul>`;
+    };
+    const relabel = () => {
+      tablist.setAttribute('aria-label', t('ai.' + set.audience));
+      tabs.forEach((tab, i) => {
+        const label = flat(keyOf(i, 'label'));
+        tab.textContent = label;
+        imgs[i].alt = t(set.altKey).replace('{f}', label);
+      });
+      fillCopy();
+    };
+
+    const stop = () => { clearTimeout(timer); tabs.forEach(tab => tab.classList.remove('run')); };
+    // Autoplay: the active tab's bar fills, then the next tab opens. Off after a user pick,
+    // while pinned (scroll drives it), with reduced motion, or when the page is hidden.
+    const arm = () => {
+      stop();
+      if (reduceMotion || userPicked || pinned || !el.offsetParent) return;
+      void tabs[current].offsetWidth; // restart the CSS fill animation
+      tabs[current].classList.add('run');
+      timer = setTimeout(() => select((current + 1) % tabs.length), AUTOPLAY_MS);
+    };
+    const select = i => {
+      current = i;
+      tabs.forEach((tab, j) => { tab.setAttribute('aria-selected', j === i); tab.tabIndex = j === i ? 0 : -1; });
+      copy.setAttribute('aria-labelledby', tabId(i));
+      showOnly(imgs, i);
+      copy.classList.add('swap');
+      setTimeout(() => { fillCopy(); copy.classList.remove('swap'); }, reduceMotion ? 0 : 180);
+      if (innerWidth < 1000 && el.offsetParent) tablist.scrollTo({ left: tabs[i].offsetLeft - 20, behavior: 'smooth' });
+      arm();
+    };
+
+    // Pinned mode: the block is tall and sticky; scroll progress through it picks the tab.
+    const scrollSpan = () => blk.offsetHeight - innerHeight;
+    const scrollToTab = i => scrollTo({ top: blk.getBoundingClientRect().top + scrollY + scrollSpan() * (i + 0.5) / tabs.length, behavior: 'smooth' });
+    let ticking = false;
+    addEventListener('scroll', () => {
+      if (!pinned || ticking || !el.offsetParent) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        if (scrollSpan() <= 0) return;
+        const progress = Math.min(0.999, Math.max(0, -blk.getBoundingClientRect().top / scrollSpan()));
+        const i = Math.floor(progress * tabs.length);
+        if (i !== current) select(i);
+      });
+    }, { passive: true });
+    const updateMode = () => {
+      pinned = Boolean(blk) && !reduceMotion && PINNED_QUERY.matches;
+      blk?.classList.toggle('scrolly', pinned);
+      arm();
+    };
+    PINNED_QUERY.addEventListener('change', updateMode);
+    updateMode();
+
+    const choose = i => {
+      userPicked = true;
+      select(i);
+      if (pinned) scrollToTab(i);
+      track('feature_select', { audience: set.audience, feature: set.items[i][0] });
+    };
+    tablist.addEventListener('click', e => {
+      const tab = e.target.closest('[role=tab]');
+      if (tab) choose(tabs.indexOf(tab));
+    });
+    // Arrow keys, Home and End move between tabs (automatic activation).
+    tablist.addEventListener('keydown', e => {
+      const i = tabs.indexOf(e.target.closest('[role=tab]'));
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      const next = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : step ? (i + step + tabs.length) % tabs.length : -1;
+      if (i < 0 || next < 0) return;
+      e.preventDefault();
+      choose(next);
+      tabs[next].focus();
+    });
+
+    on('shifa:langchange', relabel);
+    on('shifa:pagechange', e => (e.detail.page === set.audience ? arm() : stop()));
+  }
+
+  /* ---------- pricing tickets and testimonials (rendered from the tables) ---------- */
+
+  const PLANS = [
+    { id: 'basic', features: 5 },
+    { id: 'pro', features: 9, className: ' pro', badge: true },
+    { id: 'enterprise', features: 9, banner: true, custom: true },
+  ];
+
+  function initPricing() {
+    const el = $('#tickets');
+    if (!el) return;
+    // English writes "$39"; de/ru/uz write "36 €". ru/uz keep the currency inside the amount
+    // and leave the currency key empty, so join only the parts that exist.
+    const price = id => {
+      const amount = t(`pricing.${id}.amount`).trim(), currency = t(`pricing.${id}.currency`).trim();
+      const value = lang === 'en' ? currency + amount : [amount, currency].filter(Boolean).join(' ');
+      return `${value}<small>${t(`pricing.${id}.period`)}</small>`;
+    };
+    const ticket = plan => {
+      const k = field => `pricing.${plan.id}.${field}`;
+      const name = t(k('name')) + (plan.badge ? ` <span class="pill">${t(k('badge'))}</span>` : '');
+      const banner = plan.banner ? `<p class="soft" style="max-width:44em">${t(k('banner'))}</p>` : '';
+      const features = Array.from({ length: plan.features }, (_, i) => `<li>${CHECK_ICON}<span>${t(k('f' + (i + 1)))}</span></li>`).join('');
+      return `<article class="ticket${plan.className || ''} in" data-r><div class="main"><h3>${name}</h3>${banner}<ul>${features}</ul></div>` +
+        `<div class="stub"><p class="price">${plan.custom ? t(k('amount')) : price(plan.id)}</p>` +
+        `<a class="btn" href="#about" data-go="about" data-scroll="contact" data-track="get_started_${plan.id}">${t(k('cta'))}</a></div></article>`;
+    };
+    on('shifa:langchange', () => { el.innerHTML = PLANS.map(ticket).join(''); });
+  }
+
+  const CLINIC_LOGOS = ['dr_mamurov', 'bellodente', 'billur_dent', 'safina_dent'];
+
+  function initQuotes() {
+    const el = $('#quotes');
+    if (!el) return;
+    on('shifa:langchange', () => {
+      el.innerHTML = CLINIC_LOGOS.map((logo, i) => {
+        const k = field => `testimonials.q${i + 1}.${field}`;
+        return `<figure class="quote in" data-r><blockquote>${t(k('text'))}</blockquote><figcaption>` +
+          `<img src="assets/images/clinics/${logo}.webp" width="200" height="200" loading="lazy" alt="">` +
+          `<span><b>${t(k('name'))}</b><span class="soft">${t(k('clinic'))}</span></span></figcaption></figure>`;
+      }).join('');
+    });
+  }
+
+  /* ---------- live booking demo (home) ---------- */
+
+  const SLOTS = ['09:30', '10:30', '11:00', '11:30', '13:00', '13:30', '14:00', '14:30'];
+  // [time, patient, visit type, reason key, status key]
+  const BOOKED_ROWS = [
+    ['09:10', 'Jasur Karimov', 'clinic', 'r1', 'now'],
+    ['10:00', 'Malika Yusupova', 'video', 'r2', 'confirmed'],
+    ['12:00', 'Shahlo Mirzayeva', 'clinic', 'r3', 'confirmed'],
+    ['16:00', 'Otabek Qodirov', 'clinic', 'r4', 'confirmed'],
+  ];
+  const CONFIRM_DELAY_MS = 1400;
+
+  function initBookingDemo() {
+    const rowsEl = $('#rows'), slotsEl = $('#slots'), note = $('#patient-note'), kpi = $('#kpi-visits');
+    if (!rowsEl || !slotsEl || !note) return;
+    const typeButtons = { clinic: $('#type-clinic'), video: $('#type-video') };
+    let booking = null, visitType = 'clinic', confirmTimer = 0;
+
+    const renderRows = () => {
+      const rows = booking ? [...BOOKED_ROWS, booking].sort((a, b) => a[0].localeCompare(b[0])) : BOOKED_ROWS;
+      rowsEl.innerHTML = rows.map(r => {
+        const isNew = r === booking;
+        return `<div class="row${isNew ? ' new' : ''}" style="view-transition-name:${isNew ? 'newrow' : 'r' + r[0].replace(':', '')}">` +
+          `<time>${r[0]}</time><div><b>${r[1]}</b><span class="d">${t('demo.' + r[2])} · ${t('demo.' + r[3])}</span></div>` +
+          `<span class="tag">${t('demo.' + r[4])}</span></div>`;
+      }).join('');
+      if (kpi) kpi.textContent = rows.length;
+      note.textContent = booking ? t('demo.booked').replace('{t}', booking[0]) : t('demo.pick');
+    };
+    // Animate the new row in place; data-vt=inpage turns off the page-level transition styles.
+    const withTransition = fn => (document.startViewTransition && !reduceMotion ? document.startViewTransition(fn) : fn());
+
+    slotsEl.innerHTML = SLOTS.map(s => `<button type="button" id="slot-${s.replace(':', '')}" aria-pressed="false">${s}</button>`).join('');
+    slotsEl.addEventListener('click', e => {
+      const slot = e.target.closest('button');
+      if (!slot) return;
+      clearTimeout(confirmTimer);
+      booking = [slot.textContent, 'Malika Rahimova', visitType, 'new', 'requested'];
+      $$('button', slotsEl).forEach(b => b.setAttribute('aria-pressed', b === slot));
+      root.dataset.vt = 'inpage';
+      withTransition(renderRows);
+      confirmTimer = setTimeout(() => { booking[4] = 'confirmed'; renderRows(); }, CONFIRM_DELAY_MS);
+      track('booking_demo_slot', { visit_type: visitType });
+    });
+    Object.entries(typeButtons).forEach(([type, button]) => button?.addEventListener('click', () => {
+      visitType = type;
+      Object.values(typeButtons).forEach(b => b?.setAttribute('aria-pressed', b === button));
+      if (booking) { booking[2] = type; renderRows(); }
+    }));
+    on('shifa:langchange', renderRows);
+  }
+
+  /* ---------- Shifa AI chat (home): cycles the three examples ---------- */
+
+  function initChat() {
+    const box = $('#chat'), question = $('#chat-q'), answer = $('#chat-a');
+    if (!box || !question || !answer) return;
+    let n = 1, dotsTimer = 0, wordTimer = 0, loop = 0;
+
+    const play = animate => {
+      clearTimeout(dotsTimer);
+      clearInterval(wordTimer);
+      question.textContent = t(`ai.widget.msg${n}.user`);
+      const words = t(`ai.widget.msg${n}.ai`).split(' ').map(w => `<span class="w${animate ? '' : ' on'}">${w}</span>`).join(' ');
+      if (!animate) { answer.innerHTML = words; return; }
+      answer.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>';
+      dotsTimer = setTimeout(() => {
+        answer.innerHTML = words;
+        const spans = $$('.w', answer);
+        let i = 0;
+        wordTimer = setInterval(() => (i < spans.length ? spans[i++].classList.add('on') : clearInterval(wordTimer)), 40);
+      }, 900);
+    };
+    const start = () => {
+      if (loop || reduceMotion) return;
+      play(true);
+      loop = setInterval(() => {
+        if (!answer.offsetParent) return;
+        n = n % 3 + 1;
+        play(true);
+      }, 9000);
+    };
+
+    on('shifa:langchange', () => play(false));
+    if (reduceMotion || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(entries => {
+      if (!entries.some(e => e.isIntersecting)) return;
+      io.disconnect();
+      start();
+    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.06 });
+    io.observe(box.closest('.blk') || box);
+  }
+
+  /* ---------- Future page: twin hotspots, proposal buttons, the loop ---------- */
+
+  function initTwinHotspots() {
+    const twin = $('#twin');
+    if (!twin || reduceMotion) return;
+    const dots = $$('.dot', twin), hots = $$('.hot', twin);
+    let index = 0;
+    setInterval(() => {
+      if (!twin.offsetParent) return;
+      index = (index + 1) % hots.length;
+      dots.forEach((d, i) => d.classList.toggle('on', i === index));
+      hots.forEach((h, i) => h.classList.toggle('on', i === index));
+    }, 2400);
+  }
+
+  function initProposal() {
+    const status = $('#prop-status');
+    if (!status) return;
+    $$('.prop-btns button').forEach(button => button.addEventListener('click', () => {
+      setText(status, button.dataset.s);
+      track('twin_proposal', { action: button.id.replace('prop-', '') });
+    }));
+  }
+
+  function initCycle() {
+    const ring = $('#ring'), steps = $$('#loop li');
+    if (!ring || !steps.length) return;
+    const nodes = $$('.node', ring);
+    let index = 0, holdUntil = 0;
+    const setStep = i => {
+      index = i;
+      steps.forEach((li, k) => {
+        li.classList.toggle('on', k === i);
+        const button = $('button', li);
+        if (k === i) button?.setAttribute('aria-current', 'step'); else button?.removeAttribute('aria-current');
+      });
+      nodes.forEach((node, k) => { node.classList.toggle('on', k === i); node.classList.toggle('done', k < i); });
+      ring.style.setProperty('--p', (i + 1) / steps.length);
+    };
+    // A click holds the chosen step for 12 s before autoplay continues.
+    [...steps, ...nodes].forEach((el, k) => el.addEventListener('click', () => {
+      holdUntil = Date.now() + 12000;
+      setStep(k % steps.length);
+    }));
+    setStep(0);
+    if (reduceMotion) return;
+    setInterval(() => {
+      if (ring.offsetParent && Date.now() > holdUntil) setStep((index + 1) % steps.length);
+    }, 3600);
+  }
+
+  /* ---------- legal pages (Privacy) rendered from privacy.* keys ---------- */
+
+  function initLegal() {
+    const doc = $('#legal-doc'), toc = $('#legal-toc');
+    if (!doc || !toc) return;
+    const render = () => {
+      const sections = [], links = [];
+      for (let n = 1; n <= 20; n++) {
+        const get = field => (has(`privacy.s${n}.${field}`) ? t(`privacy.s${n}.${field}`) : '');
+        const heading = get('heading');
+        if (!heading) continue;
+        const body = get('body'), intro = get('intro'), items = get('items'), outro = get('outro');
+        links.push(`<a href="#privacy" data-anchor="pv-${n}">${heading}</a>`);
+        sections.push(`<section id="pv-${n}"><h2>${heading}</h2>` +
+          (intro && `<p>${intro}</p>`) +
+          (body && (/<(p|h3|ul)[ >]/.test(body) ? body : `<p>${body}</p>`)) +
+          (items && `<ul>${items}</ul>`) +
+          (outro && `<p>${outro}</p>`) + '</section>');
+      }
+      doc.innerHTML = `<p class="lede">${t('privacy.lead')}</p>` + sections.join('');
+      toc.innerHTML = links.join('');
+    };
+    on('shifa:langchange', render);
+    // Contents links scroll within the page instead of routing.
+    toc.addEventListener('click', e => {
+      const link = e.target.closest('[data-anchor]');
+      if (!link) return;
+      e.preventDefault();
+      $$('a', toc).forEach(a => a.classList.toggle('on', a === link));
+      document.getElementById(link.dataset.anchor)?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
+  }
+
+  /* ---------- contact form -> send-mail.php ---------- */
+
+  // Keep in sync with the maxlength attributes in index.html and the checks in send-mail.php.
+  const FORM_LIMITS = { name: 100, email: 254, message: 5000 };
+  const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const BUTTON_RESET_MS = 3000;
+
+  function initContactForm() {
+    const form = $('#contact-form');
+    if (!form) return;
+    const button = $('button[type=submit]', form), message = $('#form-msg');
+    const { _t: loadedAt, _lang: langField } = form.elements;
+    let busy = false;
+
+    // send-mail.php rejects submissions made less than 3 s after this (seconds, like PHP time()).
+    const stamp = () => { loadedAt.value = Math.floor(Date.now() / 1000); };
+    const showMessage = (key, isError) => { setText(message, key); message.classList.toggle('is-error', Boolean(isError)); };
+    stamp();
+
+    form.addEventListener('input', e => e.target.removeAttribute('aria-invalid'));
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (busy) return;
+
+      const fields = Object.keys(FORM_LIMITS).map(name => form.elements[name]);
+      const invalid = fields.filter(field => {
+        const value = field.value.trim();
+        return !value || value.length > FORM_LIMITS[field.name] || (field.name === 'email' && !EMAIL_PATTERN.test(value));
+      });
+      fields.forEach(field => (invalid.includes(field) ? field.setAttribute('aria-invalid', 'true') : field.removeAttribute('aria-invalid')));
+      if (invalid.length) {
+        showMessage('contact.form.invalid', true);
+        invalid[0].focus();
+        track('contact_form_submit', { result: 'invalid' });
+        return;
+      }
+
+      busy = true;
+      button.disabled = true;
+      setText(button, 'contact.form.sending');
+      showMessage(null);
+      let result = 'error';
+      try {
+        // Sends exactly name, email, message, company_url (honeypot), _t and _lang: the PHP
+        // rejects any other field.
+        const res = await fetch('send-mail.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams(new FormData(form)).toString(),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success) result = 'sent';
+      } catch (_) { /* network error: result stays 'error' */ }
+
+      track('contact_form_submit', { result });
+      button.classList.add(result === 'sent' ? 'is-sent' : 'is-error');
+      setText(button, `contact.form.${result}`);
+      showMessage(`contact.form.${result}`, result === 'error');
+      if (result === 'sent') { form.reset(); stamp(); }
+      setTimeout(() => {
+        busy = false;
+        button.disabled = false;
+        button.classList.remove('is-sent', 'is-error');
+        setText(button, 'contact.form.submit');
+      }, BUTTON_RESET_MS);
+    });
+    on('shifa:langchange', e => { langField.value = e.detail.lang; });
+  }
+
+  /* ---------- "next page" bands and pointer tilt ---------- */
+
+  const NAV_LABEL_KEYS = { home: 'nav.product', patients: 'ai.patients', doctors: 'ai.doctors', future: 'nav.future', pricing: 'nav.pricing', about: 'nav.contact' };
+  const PAGE_SEQUENCE = ['home', 'patients', 'doctors', 'future', 'pricing', 'about'];
+
+  // Each main page ends with a big link to the next one. Inserted before the first
+  // language render so [data-i18n] fills them.
+  function initNextBands() {
+    PAGE_SEQUENCE.forEach((id, i) => {
+      const next = PAGE_SEQUENCE[(i + 1) % PAGE_SEQUENCE.length];
+      $('#p-' + id)?.insertAdjacentHTML('beforeend',
+        `<a class="next" href="#${next}" data-go="${next}" data-track="next_page_${next}"><span class="wrap" style="display:block">` +
+        `<small data-i18n="nav.next"></small><b><span data-i18n="${NAV_LABEL_KEYS[next]}"></span><svg aria-hidden="true"><use href="#arrow"/></svg></b></span></a>`);
+    });
+  }
+
+  function initTilt() {
+    if (reduceMotion || !matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+    $$('.hero-art,.show-stage').forEach(stage => {
+      stage.addEventListener('pointermove', e => {
+        const frame = $('.frame', stage);
+        if (!frame) return;
+        const r = stage.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+        frame.style.transform = `perspective(900px) rotateY(${x * 14}deg) rotateX(${-y * 10}deg)`;
+      });
+      stage.addEventListener('pointerleave', () => {
+        const frame = $('.frame', stage);
+        if (frame) frame.style.transform = '';
+      });
+    });
+  }
+
+  /* ---------- entrance animations: blocks get .in when they scroll into view ---------- */
+
+  function initEntrances() {
+    const io = 'IntersectionObserver' in window && !reduceMotion
+      ? new IntersectionObserver(entries => entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }), { rootMargin: '0px 0px -10% 0px', threshold: 0.06 })
+      : null;
+    // Replayed on every visit to a page.
+    on('shifa:pagechange', e => {
+      $$('.blk', $('#p-' + e.detail.page)).forEach(blk => {
+        $$('[data-r]', blk).forEach((el, i) => el.style.setProperty('--i', Math.min(i, 6)));
+        if (io) { blk.classList.remove('in'); io.observe(blk); } else blk.classList.add('in');
+      });
+    });
+  }
+
+  /* ======================= 4. Consent + analytics ======================= */
+
+  // Bottom sheet asking for analytics consent. Shown when no decision is stored; the footer
+  // "Cookie settings" link always reopens it. ShifaAnalytics owns the decision (it stores
+  // shifa-cookies = 'granted' | 'denied' and treats DNT/GPC as declined). Only when analytics.js
+  // is missing does this function read and write that key itself, with the same values.
+  // Legacy values: 'declined' counts as a decision, 'accepted' (old notice button) does not.
+  const CONSENT_DECIDED = ['granted', 'denied', 'declined'];
+
+  function initConsent() {
+    const sheet = $('#consent');
+    if (!sheet) return;
+    let opener = null;
+
+    const analytics = () => window.ShifaAnalytics;
+    const hasDecision = () => {
+      try {
+        if (analytics()?.hasDecision) return Boolean(analytics().hasDecision());
+      } catch (_) {}
+      return CONSENT_DECIDED.includes(store.get('shifa-cookies'));
+    };
+    const open = from => {
+      opener = from || null;
+      sheet.hidden = false;
+      if (opener) $('[data-consent]', sheet).focus(); // reopened on purpose: move focus in
+    };
+    const close = () => {
+      sheet.hidden = true;
+      opener?.focus();
+      opener = null;
+    };
+
+    sheet.addEventListener('click', e => {
+      const choice = e.target.closest('[data-consent]');
+      if (!choice) return;
+      const granted = choice.dataset.consent === 'granted';
+      if (analytics()?.setConsent) {
+        try { analytics().setConsent(granted); } catch (_) {}
+      } else {
+        store.set('shifa-cookies', granted ? 'granted' : 'denied');
+      }
+      close();
+    });
+    sheet.addEventListener('keydown', e => { if (e.key === 'Escape' && hasDecision()) close(); });
+    on('click', e => {
+      const link = e.target.closest('[data-consent-open]');
+      if (link) open(link);
+    });
+    if (!hasDecision()) setTimeout(open, 600);
+  }
+
+  // page_view on every route change (including the first) and one delegated listener for
+  // [data-track] CTAs. Registered before the router so a CTA that navigates reports the page it
+  // was clicked on. page_title is the English title, so reports do not split by language.
+  function initTracking() {
+    let page = null;
+    on('click', e => {
+      const el = e.target.closest('[data-track]');
+      if (el) track('cta_click', { cta: el.dataset.track, page_id: page });
+    });
+    on('shifa:pagechange', e => {
+      page = e.detail.page;
+      track('page_view', { page_id: page, page_title: pageTitle(page, flatEnglish), language: lang });
+    });
+  }
+
+  /* ======================= 5. Router ======================= */
+
+  const PAGES = ['home', 'patients', 'doctors', 'future', 'pricing', 'about', 'privacy', 'delete-account'];
+  // Hashes of the old site. #delete-account is registered with Google Play and must keep working.
+  const LEGACY_HASHES = {
+    product: { page: 'home' },
+    features: { page: 'patients' },
+    contact: { page: 'about', anchor: 'contact' },
+    download: { page: 'home', anchor: 'download' },
+  };
+  const TITLE_KEYS = { ...NAV_LABEL_KEYS, privacy: 'footer.legal.privacy', 'delete-account': 'footer.legal.deletion' };
+
+  // translate: flat (current language) for document.title, flatEnglish for analytics.
+  function pageTitle(page, translate) {
+    return page === 'home' ? translate('meta.title.home') : `${translate(TITLE_KEYS[page])} – SHIFA`;
+  }
+
+  const resolveHash = hash => {
+    const id = hash.replace(/^#/, '');
+    return PAGES.includes(id) ? { page: id } : LEGACY_HASHES[id] || null;
+  };
+
+  function initRouter() {
+    let current = null;
+    const behavior = reduceMotion ? 'auto' : 'smooth';
+
+    const updateTitle = () => {
+      if (current) document.title = pageTitle(current, flat);
+    };
+    const focusHeading = (container, preventScroll = true) => {
+      const heading = container && $('h1, h2', container);
+      if (!heading) return;
+      if (!heading.hasAttribute('tabindex')) heading.tabIndex = -1;
+      heading.focus({ preventScroll });
+    };
+    const scrollToAnchor = (anchor, smooth) => {
+      const target = anchor && document.getElementById(anchor);
+      if (target) target.scrollIntoView({ behavior: smooth ? behavior : 'auto' });
+      else window.scrollTo({ top: 0, behavior: smooth ? behavior : 'auto' });
+      return target;
+    };
+
+    const show = (page, previous, anchor, moveFocus) => {
+      $$('.page').forEach(p => p.classList.toggle('is-active', p.id === 'p-' + page));
+      $$('.links a').forEach(a => (a.dataset.go === page ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+      const target = scrollToAnchor(anchor, false);
+      // On narrow screens the nav scrolls sideways: keep the current page's pill centred.
+      const links = $('.links'), active = $('.links a[aria-current]');
+      if (links && active && links.scrollWidth > links.clientWidth) links.scrollLeft = active.offsetLeft - links.clientWidth / 2 + active.offsetWidth / 2;
+      updateTitle();
+      if (moveFocus) focusHeading(target || $('#p-' + page));
+      emit('shifa:pagechange', { page, previous });
+    };
+
+    const go = (page, anchor, { event, fromHistory = false } = {}) => {
+      if (page === current) {
+        // popstate and hashchange can both fire for one step: ignore the repeat.
+        if (!fromHistory || anchor) scrollToAnchor(anchor, !fromHistory);
+        return;
+      }
+      const previous = current;
+      current = page; // set now: the view transition runs show() later
+      root.dataset.nav = PAGES.indexOf(page) < PAGES.indexOf(previous) ? 'back' : 'fwd';
+      delete root.dataset.vt;
+      if (event) { root.style.setProperty('--cx', event.clientX + 'px'); root.style.setProperty('--cy', event.clientY + 'px'); }
+      // A bare '#page' URL keeps the path and query string (?lang=, ?theme=, ?debug_analytics=1).
+      if (!fromHistory) try { history.pushState(null, '', '#' + page); } catch (_) {}
+      const run = () => show(page, previous, anchor, true);
+      if (document.startViewTransition && !reduceMotion) document.startViewTransition(run); else run();
+    };
+
+    on('click', e => {
+      const link = e.target.closest('[data-go], a[data-page]');
+      if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // modified clicks open a new tab
+      e.preventDefault();
+      go(link.dataset.go || link.dataset.page, link.dataset.scroll, { event: e });
+    });
+    // Skip link: jump to the current page's heading without touching the hash route.
+    on('click', e => {
+      if (!e.target.closest('.skip')) return;
+      e.preventDefault();
+      focusHeading($('#p-' + current), false);
+    });
+    const fromLocation = () => {
+      const route = resolveHash(location.hash) || { page: 'home' };
+      go(route.page, route.anchor, { fromHistory: true });
+    };
+    addEventListener('popstate', fromLocation);
+    addEventListener('hashchange', fromLocation);
+    on('shifa:langchange', updateTitle);
+
+    // Initial page. Unknown or empty hashes become #home; legacy hashes stay as they are.
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    const initial = resolveHash(location.hash);
+    if (!initial) try { history.replaceState(null, '', '#home'); } catch (_) {}
+    const { page, anchor } = initial || { page: 'home' };
+    current = page;
+    show(page, null, anchor, false);
+  }
+
+  /* ======================= 6. Entry point ======================= */
+
+  async function main() {
+    try { window.ShifaAnalytics?.init?.(); } catch (_) {}
+    initTheme();
+    initPhones();
+    initShowcases();
+    initPricing();
+    initQuotes();
+    initBookingDemo();
+    initChat();
+    initTwinHotspots();
+    initProposal();
+    initCycle();
+    initLegal();
+    initContactForm();
+    initNextBands();
+    initTilt();
+    initEntrances();
+    initConsent();
+    initTracking(); // before the router, see initTracking
+    // Show the first page once its language is rendered, so the hero animates real text.
+    await initLanguage();
+    initRouter();
+  }
+
+  document.addEventListener('DOMContentLoaded', main);
 })();

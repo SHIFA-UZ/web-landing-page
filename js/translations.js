@@ -4,8 +4,6 @@ const TRANSLATIONS = {
     "nav.download": "Download",
     "download.heading": "Download the<br><span class=\"dl-accent\">SHIFA Patient</span> App now",
     "download.card.body": "Connect with your doctor with ease. All the features you need in one app",
-    "download.badge.over": "Download on the",
-    "download.badge.getit": "Get it on",
     "nav.product": "Product",
     "nav.features": "Features",
     "nav.pricing": "Pricing",
@@ -312,7 +310,6 @@ const TRANSLATIONS = {
     "offices.directions": "Get Directions",
     "offices.uz": "Uzbekistan",
     "offices.de": "Germany",
-    "contact.form.proto": "Prototype only: nothing was sent.",
     "contact.form.invalid": "Please fill in your name, a valid email and a message.",
     "teaser.h": "Next: a living model of your health",
     "teaser.p": "Shifa Twin will turn visits, documents and check-ins into one model of each patient that the doctor can trust, check and act on. And one model of each clinic that its owner can run the business from.",
@@ -387,6 +384,19 @@ const TRANSLATIONS = {
     "cookie.body": "This site uses only essential browser storage to remember your language preference and cookie choice. We do not use tracking cookies, analytics, or share any data with third parties.",
     "cookie.link": "Read our Privacy Policy",
     "cookie.accept": "Got it",
-    "cookie.decline": "Decline"
+    "cookie.decline": "Decline",
+    "meta.title.home": "SHIFA – Digitalizing Healthcare",
+    "download.store.apple": "Download on the App Store",
+    "download.store.google": "Get it on Google Play",
+    "cookie.settings": "Cookie settings",
+    "a11y.skip": "Skip to content",
+    "a11y.nav": "Main",
+    "a11y.toc": "Contents",
+    "a11y.band": "Clinics using Shifa: Dr. Mamurov Clinic, Bellodente Dental Care, Billur Dental Clinic, Safina Dent",
+    "a11y.qr": "QR code to download the Shifa patient app",
+    "a11y.twin": "Illustration of a human figure as a digital model",
+    "a11y.app.patient": "Shifa patient app",
+    "a11y.screen.patient": "Shifa patient app: {f}",
+    "a11y.screen.doctor": "Shifa doctor app: {f}"
   }
 };

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-dir="a b" data-fx="plus">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -7,6 +7,26 @@
   <meta name="description" content="SHIFA – digital healthcare platform connecting patients and doctors through secure video consultations, AI-powered notes, and intelligent scheduling. Based in Berlin & Andijan.">
   <meta name="keywords" content="healthcare platform, telemedicine, video consultation, digital health, GDPR compliant, Berlin, Andijan, doctor appointment, AI healthcare, Shifa">
   <link rel="canonical" href="https://shifa.uz/">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f3f2">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101212">
+  <!-- Social previews. TODO: replace the logo with a 1200x630 share image when one exists. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SHIFA">
+  <meta property="og:url" content="https://shifa.uz/">
+  <meta property="og:title" content="SHIFA – Digitalizing Healthcare">
+  <meta property="og:description" content="Digital healthcare platform connecting patients and doctors through secure video consultations, AI-powered notes, and intelligent scheduling.">
+  <meta property="og:image" content="https://shifa.uz/assets/images/logo.png">
+  <meta property="og:image:width" content="430">
+  <meta property="og:image:height" content="430">
+  <meta property="og:image:alt" content="SHIFA logo">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="de_DE">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="uz_UZ">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="SHIFA – Digitalizing Healthcare">
+  <meta name="twitter:description" content="Digital healthcare platform connecting patients and doctors through secure video consultations, AI-powered notes, and intelligent scheduling.">
+  <meta name="twitter:image" content="https://shifa.uz/assets/images/logo.png">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -53,11 +73,20 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preload" as="image" href="assets/images/screens/p-home.webp" fetchpriority="high" />
   <script src="js/theme-init.js"></script>
   <link rel="stylesheet" href="css/site.css" />
-  <script defer src="https://cloud.umami.is/script.js" data-website-id="7fb953cb-b301-46cd-abe0-c1c2753f0922"></script>
+  <link rel="stylesheet" href="css/_incoming.css" />
+  <!-- async, not defer: a slow third-party script must not hold back DOMContentLoaded (main.js starts there). -->
+  <script async src="https://cloud.umami.is/script.js" data-website-id="7fb953cb-b301-46cd-abe0-c1c2753f0922"></script>
+  <script defer src="js/firebase-config.js"></script>
+  <script defer src="js/analytics.js"></script>
+  <script defer src="js/translations.js"></script>
+  <script defer src="js/main.js"></script>
 </head>
 <body>
+<a class="skip" href="#main" data-i18n="a11y.skip">Skip to content</a>
+<noscript><p class="noscript">This site needs JavaScript. You can also write to us at <a href="mailto:contact@shifa.uz">contact@shifa.uz</a>.</p></noscript>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="s-mark" viewBox="0 0 111 81"><path d="M24.1449 0C24.2555 0 24.3659 0.00073858 24.4761 0.00221105V0H81.8351C85.704 0 88.8403 3.11751 88.8403 6.96316V8.09306C88.8403 11.9414 85.6997 15.06 81.8281 15.0562L24.4803 14.9994V15H24.4801C19.4796 15 15.4258 19.0294 15.4258 24C15.4258 28.932 19.4169 32.9373 24.3638 32.9993V32.9684L86.5529 32.9684V33.0018C86.6534 33.0006 86.754 33 86.8547 33C100.19 33 111 43.7452 111 57C111 70.2548 100.19 81 86.8547 81C86.754 81 86.6534 80.9994 86.5529 80.9982V81L27.7949 81C23.9261 81 20.7897 77.8825 20.7897 74.0368V72.9C20.7897 69.0544 23.9261 65.9368 27.7949 65.9368L86.5529 65.9368V66C91.538 65.9819 95.5736 61.9594 95.5736 57C95.5736 52.0406 91.538 48.0181 86.5529 48.0001V48.0316L24.3638 48.0316V47.999C24.2909 47.9997 24.218 48 24.1449 48C10.8101 48 0 37.2548 0 24C0 10.7452 10.8101 0 24.1449 0Z" fill="#fff"/><path d="M95.69 7.615a7.655 7.615 0 1 0 15.31 0a7.655 7.615 0 1 0 -15.31 0Z" fill="#fff"/><path d="M0 73.385a7.481 7.615 0 1 0 14.962 0a7.481 7.615 0 1 0 -14.962 0Z" fill="#fff"/></symbol>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -79,36 +108,36 @@
 <div class="progress" aria-hidden="true"></div>
 <header class="nav"><div class="wrap"><div class="nav-in">
   <a class="brand" href="#home" data-go="home" aria-label="Shifa"><span class="mark"><svg viewBox="0 0 111 81"><use href="#s-mark"/></svg></span>SHIFA</a>
-  <nav class="links" aria-label="Main">
+  <nav class="links" aria-label="Main" data-i18n-aria="a11y.nav">
     <a href="#home" data-go="home" data-i18n="nav.product"></a><a href="#patients" data-go="patients" data-i18n="ai.patients"></a><a href="#doctors" data-go="doctors" data-i18n="ai.doctors"></a><a href="#future" data-go="future" data-i18n="nav.future"></a><a href="#pricing" data-go="pricing" data-i18n="nav.pricing"></a><a href="#about" data-go="about" data-i18n="nav.contact"></a>
   </nav>
   <div class="ctl">
     <div class="lang" role="group" data-i18n-aria="a11y.lang"><button id="lang-en" data-lang="en">EN</button><button id="lang-de" data-lang="de">DE</button><button id="lang-uz" data-lang="uz">UZ</button><button id="lang-ru" data-lang="ru">RU</button></div>
     <button class="theme" id="theme-toggle" data-i18n-aria="a11y.theme"><svg class="sun" width="20" height="20"><use href="#sun"/></svg><svg class="moon" width="20" height="20"><use href="#moon"/></svg></button>
-    <a class="btn" href="#home" data-go="home" data-scroll="download" data-i18n="nav.download"></a>
+    <a class="btn" href="#home" data-go="home" data-scroll="download" data-track="nav_download" data-i18n="nav.download"></a>
   </div>
 </div></div></header>
 
-<main>
+<main id="main">
 <!-- ================= HOME ================= -->
 <section class="page" id="p-home">
   <div class="hero"><svg class="wm" viewBox="0 0 111 81" aria-hidden="true"><use href="#s-mark"/></svg>
     <div class="wrap hero-in">
       <div class="hero-copy">
-        <h1 data-i18n-lines="hero.heading.main"></h1>
+        <h1 tabindex="-1" data-i18n-lines="hero.heading.main"></h1>
         <p class="lede" data-i18n="hero.subtitle"></p>
-        <div class="cta"><a class="btn" href="#home" data-go="home" data-scroll="download" data-i18n="nav.download"></a><a class="btn ghost" href="#patients" data-go="patients"><span data-i18n="hero.features"></span> <svg width="18" height="18"><use href="#arrow"/></svg></a></div>
+        <div class="cta"><a class="btn" href="#home" data-go="home" data-scroll="download" data-track="hero_download" data-i18n="nav.download"></a><a class="btn ghost" href="#patients" data-go="patients" data-track="hero_see_features"><span data-i18n="hero.features"></span> <svg width="18" height="18"><use href="#arrow"/></svg></a></div>
       </div>
       <div class="hero-art">
         <div class="disc"></div>
-        <div class="phone" data-cycle="p-home,p-book,p-ai,p-docs,p-chat" data-alt="Shifa patient app"></div>
+        <div class="phone" data-cycle="p-home,p-book,p-ai,p-docs,p-chat" data-alt-key="a11y.app.patient"></div>
         <div class="chip c1"><i><svg width="18" height="18"><use href="#cal"/></svg></i><div><b data-i18n="hero.chip1.t"></b><span data-i18n="hero.chip1.s"></span></div></div>
         <div class="chip c2"><i><svg width="18" height="18"><use href="#file"/></svg></i><div><b data-i18n="hero.chip2.t"></b><span data-i18n="hero.chip2.s"></span></div></div>
         <div class="chip c3"><i><svg width="18" height="18"><use href="#msg"/></svg></i><div><b>Dr. Aziz Karimov</b><span data-i18n="hero.chip3.s"></span></div></div>
       </div>
     </div>
   </div>
-  <div class="band" aria-label="Clinics using Shifa"><div class="track" aria-hidden="true">
+  <div class="band" role="img" aria-label="Clinics using Shifa" data-i18n-aria="a11y.band"><div class="track" aria-hidden="true">
     <span>Dr. Mamurov Clinic</span><span>Bellodente Dental Care</span><span>Billur Dental Clinic</span><span>Safina Dent</span><span>Dr. Mamurov Clinic</span><span>Bellodente Dental Care</span><span>Billur Dental Clinic</span><span>Safina Dent</span>
   </div></div>
 
@@ -118,7 +147,7 @@
       <div class="ui" data-r="l">
         <div class="ui-label"><span data-i18n="demo.patient"></span> <span class="tag" data-i18n="demo.tag"></span></div>
         <div class="doc"><span class="av">AK</span><div><b>Dr. Aziz Karimov</b><span data-i18n="demo.dentist"></span></div></div>
-        <div class="seg" role="group"><button id="type-clinic" aria-pressed="true" data-i18n="demo.clinic"></button><button id="type-video" aria-pressed="false" data-i18n="demo.video"></button></div>
+        <div class="seg" role="group"><button type="button" id="type-clinic" aria-pressed="true" data-i18n="demo.clinic"></button><button type="button" id="type-video" aria-pressed="false" data-i18n="demo.video"></button></div>
         <p class="lbl" data-i18n="demo.times"></p>
         <div class="slots" id="slots"></div>
         <p class="note" role="status"><svg width="18" height="18" style="color:var(--teal-text);flex:none"><use href="#cal"/></svg><span id="patient-note"></span></p>
@@ -162,39 +191,39 @@
   </div></div></div>
 
   <div class="blk"><div class="wrap"><div class="sheet two">
-    <div><h2 data-r data-i18n="teaser.h"></h2><p class="lede soft" data-r style="margin-top:18px" data-i18n="teaser.p"></p><div class="cta" data-r><a class="btn" href="#future" data-go="future"><span data-i18n="teaser.cta"></span> <svg width="18" height="18"><use href="#arrow"/></svg></a></div></div>
-    <a class="teaser-art" href="#future" data-go="future" data-r="s" aria-label="Shifa Twin"><img src="assets/images/twin.webp" width="538" height="720" loading="lazy" alt="Illustration of a human figure as a digital model"></a>
+    <div><h2 data-r data-i18n="teaser.h"></h2><p class="lede soft" data-r style="margin-top:18px" data-i18n="teaser.p"></p><div class="cta" data-r><a class="btn" href="#future" data-go="future" data-track="teaser_future"><span data-i18n="teaser.cta"></span> <svg width="18" height="18"><use href="#arrow"/></svg></a></div></div>
+    <a class="teaser-art" href="#future" data-go="future" data-r="s" aria-label="Shifa Twin" data-i18n-aria="teaser.cta"><img src="assets/images/twin.webp" width="538" height="720" loading="lazy" alt=""></a>
   </div></div></div>
 
   <div class="blk" id="download"><div class="wrap"><div class="dl" data-r="s">
     <div><h2 data-i18n="download.heading"></h2><p class="lede" style="margin-top:14px" data-i18n="download.card.body"></p>
-      <div class="stores"><a class="btn white" href="https://apps.apple.com/de/app/shifa-bemor/id6761334415"><span data-i18n="download.badge.over"></span> App Store <svg width="18" height="18"><use href="#arrow-ur"/></svg></a><a class="btn white" href="https://play.google.com/store/apps/details?id=com.shifa.patientapp"><span data-i18n="download.badge.getit"></span> Google Play <svg width="18" height="18"><use href="#arrow-ur"/></svg></a></div></div>
-    <div class="qr"><img src="assets/images/qr.svg" width="272" height="272" alt="QR code to download the Shifa patient app"></div>
+      <div class="stores"><a class="btn white" href="https://apps.apple.com/de/app/shifa-bemor/id6761334415" data-track="store_app_store"><span data-i18n="download.store.apple"></span> <svg width="18" height="18"><use href="#arrow-ur"/></svg></a><a class="btn white" href="https://play.google.com/store/apps/details?id=com.shifa.patientapp" data-track="store_google_play"><span data-i18n="download.store.google"></span> <svg width="18" height="18"><use href="#arrow-ur"/></svg></a></div></div>
+    <div class="qr"><img src="assets/images/qr.svg" width="272" height="272" alt="QR code to download the Shifa patient app" data-i18n-alt="a11y.qr"></div>
   </div></div></div>
 </section>
 
 <!-- ================= PATIENTS ================= -->
 <section class="page" id="p-patients">
   <div class="hero sub"><svg class="wm" viewBox="0 0 111 81" aria-hidden="true"><use href="#s-mark"/></svg><div class="wrap hero-in">
-    <div class="hero-copy"><h1 data-i18n-lines="patients.intro.heading" data-part="0"></h1><p class="lede"><span data-i18n="patients.intro.heading" data-part="1"></span> <span data-i18n="patients.intro.body"></span></p></div>
+    <div class="hero-copy"><h1 tabindex="-1" data-i18n-lines="patients.intro.heading" data-part="0"></h1><p class="lede"><span data-i18n="patients.intro.heading" data-part="1"></span> <span data-i18n="patients.intro.body"></span></p></div>
   </div></div>
   <div class="blk"><div class="wrap"><div class="sheet"><div class="show" id="show-p" data-r></div></div></div></div>
-  <div class="blk"><div class="wrap"><div class="dl" data-r="s"><div><h2 data-i18n="download.heading"></h2><div class="stores"><a class="btn white" href="https://apps.apple.com/de/app/shifa-bemor/id6761334415"><span data-i18n="download.badge.over"></span> App Store <svg width="18" height="18"><use href="#arrow-ur"/></svg></a><a class="btn white" href="https://play.google.com/store/apps/details?id=com.shifa.patientapp"><span data-i18n="download.badge.getit"></span> Google Play <svg width="18" height="18"><use href="#arrow-ur"/></svg></a></div></div><div class="qr"><img src="assets/images/qr.svg" width="272" height="272" alt="QR code to download the Shifa patient app"></div></div></div></div>
+  <div class="blk"><div class="wrap"><div class="dl" data-r="s"><div><h2 data-i18n="download.heading"></h2><div class="stores"><a class="btn white" href="https://apps.apple.com/de/app/shifa-bemor/id6761334415" data-track="store_app_store"><span data-i18n="download.store.apple"></span> <svg width="18" height="18"><use href="#arrow-ur"/></svg></a><a class="btn white" href="https://play.google.com/store/apps/details?id=com.shifa.patientapp" data-track="store_google_play"><span data-i18n="download.store.google"></span> <svg width="18" height="18"><use href="#arrow-ur"/></svg></a></div></div><div class="qr"><img src="assets/images/qr.svg" width="272" height="272" alt="QR code to download the Shifa patient app" data-i18n-alt="a11y.qr"></div></div></div></div>
 </section>
 
 <!-- ================= DOCTORS ================= -->
 <section class="page" id="p-doctors">
   <div class="hero sub"><svg class="wm" viewBox="0 0 111 81" aria-hidden="true"><use href="#s-mark"/></svg><div class="wrap hero-in">
-    <div class="hero-copy"><h1 data-i18n-lines="doctors.intro.heading" data-part="0"></h1><p class="lede"><span data-i18n="doctors.intro.heading" data-part="1"></span> <span data-i18n="doctors.intro.body"></span></p></div>
+    <div class="hero-copy"><h1 tabindex="-1" data-i18n-lines="doctors.intro.heading" data-part="0"></h1><p class="lede"><span data-i18n="doctors.intro.heading" data-part="1"></span> <span data-i18n="doctors.intro.body"></span></p></div>
   </div></div>
   <div class="blk"><div class="wrap"><div class="sheet"><div class="show flip" id="show-d" data-r></div></div></div></div>
-  <div class="blk"><div class="wrap"><div class="dl" data-r="s"><div><h2 data-i18n="doctors.getapp.heading"></h2><p class="lede" style="margin-top:14px" data-i18n="doctors.getapp.body"></p></div><a class="btn white" href="#about" data-go="about" data-scroll="contact"><span data-i18n="doctors.getapp.cta"></span> <svg width="18" height="18"><use href="#arrow"/></svg></a></div></div></div>
+  <div class="blk"><div class="wrap"><div class="dl" data-r="s"><div><h2 data-i18n="doctors.getapp.heading"></h2><p class="lede" style="margin-top:14px" data-i18n="doctors.getapp.body"></p></div><a class="btn white" href="#about" data-go="about" data-scroll="contact" data-track="get_doctor_app"><span data-i18n="doctors.getapp.cta"></span> <svg width="18" height="18"><use href="#arrow"/></svg></a></div></div></div>
 </section>
 
 <!-- ================= FUTURE ================= -->
 <section class="page" id="p-future">
   <div class="hero sub"><svg class="wm" viewBox="0 0 111 81" aria-hidden="true"><use href="#s-mark"/></svg><div class="wrap hero-in">
-    <div class="hero-copy"><h1 data-i18n-lines="future.h1"></h1><p class="lede" data-i18n="future.lede"></p></div>
+    <div class="hero-copy"><h1 tabindex="-1" data-i18n-lines="future.h1"></h1><p class="lede" data-i18n="future.lede"></p></div>
   </div></div>
   <div class="blk"><div class="wrap"><div class="sheet two">
     <div>
@@ -203,13 +232,13 @@
       <h3 data-r style="margin-top:36px" data-i18n="future.fig.h"></h3><p class="soft" data-r style="margin-top:10px;max-width:34em" data-i18n="future.fig.p"></p>
     </div>
     <div class="twin" data-r="s" id="twin">
-      <div class="twin-fig"><img src="assets/images/twin.webp" width="538" height="720" alt="Illustration of a human figure as a digital model"><span class="dot on" style="left:52%;top:29%"></span><span class="dot" style="left:47%;top:42%"></span><span class="dot" style="left:50%;top:11.5%"></span></div>
+      <div class="twin-fig"><img src="assets/images/twin.webp" width="538" height="720" alt="Illustration of a human figure as a digital model" data-i18n-alt="a11y.twin"><span class="dot on" style="left:52%;top:29%"></span><span class="dot" style="left:47%;top:42%"></span><span class="dot" style="left:50%;top:11.5%"></span></div>
       <div class="hots">
         <div class="hot on"><b data-i18n="future.hot1.t"></b><span data-i18n="future.hot1.s"></span></div>
         <div class="hot"><b data-i18n="future.hot2.t"></b><span data-i18n="future.hot2.s"></span></div>
         <div class="hot"><b data-i18n="future.hot3.t"></b><span data-i18n="future.hot3.s"></span></div>
         <div class="prop"><small data-i18n="future.prop.label"></small><span data-i18n="future.prop.text"></span>
-          <div class="prop-btns"><button id="prop-accept" data-s="future.accepted" data-i18n="future.accept"></button><button id="prop-change" data-s="future.changed" data-i18n="future.change"></button><button id="prop-reject" data-s="future.rejected" data-i18n="future.reject"></button></div>
+          <div class="prop-btns"><button type="button" id="prop-accept" data-s="future.accepted" data-i18n="future.accept"></button><button type="button" id="prop-change" data-s="future.changed" data-i18n="future.change"></button><button type="button" id="prop-reject" data-s="future.rejected" data-i18n="future.reject"></button></div>
           <span class="prop-status" id="prop-status" role="status"></span></div>
       </div>
       <p class="sample" data-i18n="future.sample"></p>
@@ -231,11 +260,11 @@
         <div class="ring-mid"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="future.loop.c"></span></div>
       </div>
       <ol class="steps" id="loop">
-        <li class="on"><button id="loop-1"><i>1</i><b data-i18n="future.loop1"></b><span><em data-i18n="future.loop1d"></em></span></button></li>
-        <li><button id="loop-2"><i>2</i><b data-i18n="future.loop2"></b><span><em data-i18n="future.loop2d"></em></span></button></li>
-        <li><button id="loop-3"><i>3</i><b data-i18n="future.loop3"></b><span><em data-i18n="future.loop3d"></em></span></button></li>
-        <li><button id="loop-4"><i>4</i><b data-i18n="future.loop4"></b><span><em data-i18n="future.loop4d"></em></span></button></li>
-        <li><button id="loop-5"><i>5</i><b data-i18n="future.loop5"></b><span><em data-i18n="future.loop5d"></em></span></button></li>
+        <li class="on"><button type="button" id="loop-1"><i>1</i><b data-i18n="future.loop1"></b><span><em data-i18n="future.loop1d"></em></span></button></li>
+        <li><button type="button" id="loop-2"><i>2</i><b data-i18n="future.loop2"></b><span><em data-i18n="future.loop2d"></em></span></button></li>
+        <li><button type="button" id="loop-3"><i>3</i><b data-i18n="future.loop3"></b><span><em data-i18n="future.loop3d"></em></span></button></li>
+        <li><button type="button" id="loop-4"><i>4</i><b data-i18n="future.loop4"></b><span><em data-i18n="future.loop4d"></em></span></button></li>
+        <li><button type="button" id="loop-5"><i>5</i><b data-i18n="future.loop5"></b><span><em data-i18n="future.loop5d"></em></span></button></li>
       </ol>
     </div>
   </div></div></div>
@@ -263,7 +292,7 @@
 <!-- ================= PRICING ================= -->
 <section class="page" id="p-pricing">
   <div class="hero sub"><svg class="wm" viewBox="0 0 111 81" aria-hidden="true"><use href="#s-mark"/></svg><div class="wrap hero-in">
-    <div class="hero-copy"><h1 data-i18n-lines="pricing.heading"></h1><p class="lede" data-i18n="pricing.body"></p></div>
+    <div class="hero-copy"><h1 tabindex="-1" data-i18n-lines="pricing.heading"></h1><p class="lede" data-i18n="pricing.body"></p></div>
   </div></div>
   <div class="blk"><div class="wrap"><div class="tickets" id="tickets"></div></div></div>
 </section>
@@ -271,7 +300,7 @@
 <!-- ================= ABOUT ================= -->
 <section class="page" id="p-about">
   <div class="hero sub"><svg class="wm" viewBox="0 0 111 81" aria-hidden="true"><use href="#s-mark"/></svg><div class="wrap hero-in">
-    <div class="hero-copy"><h1 data-i18n-lines="about.heading"></h1><p class="lede" data-i18n="about.body"></p></div>
+    <div class="hero-copy"><h1 tabindex="-1" data-i18n-lines="about.heading"></h1><p class="lede" data-i18n="about.body"></p></div>
   </div></div>
   <div class="blk"><div class="wrap"><div class="sheet">
     <div class="head"><h2 data-r data-i18n="founders.heading"></h2><p class="lede soft" data-r data-i18n="founders.body"></p></div>
@@ -284,8 +313,8 @@
   <div class="blk alt"><div class="wrap"><div class="sheet">
     <div class="head"><h2 data-r data-i18n="contact.offices.heading"></h2></div>
     <div class="offices">
-      <article class="office" data-r><h3 data-i18n="offices.uz"></h3><address>Istiqbol street 30<br>Bulakbashi, Andijan</address><a class="btn" href="https://www.google.com/maps/search/?api=1&query=40.7829,72.3442"><span data-i18n="offices.directions"></span> <svg width="18" height="18"><use href="#arrow-ur"/></svg></a></article>
-      <article class="office" data-r><h3 data-i18n="offices.de"></h3><address>Hansastraße 116<br>13088 Berlin</address><a class="btn" href="https://www.google.com/maps/search/?api=1&query=52.5486,13.4468"><span data-i18n="offices.directions"></span> <svg width="18" height="18"><use href="#arrow-ur"/></svg></a></article>
+      <article class="office" data-r><h3 data-i18n="offices.uz"></h3><address>Istiqbol street 30<br>Bulakbashi, Andijan</address><a class="btn" href="https://www.google.com/maps/search/?api=1&query=40.7829,72.3442" data-track="directions_uz"><span data-i18n="offices.directions"></span> <svg width="18" height="18"><use href="#arrow-ur"/></svg></a></article>
+      <article class="office" data-r><h3 data-i18n="offices.de"></h3><address>Hansastraße 116<br>13088 Berlin</address><a class="btn" href="https://www.google.com/maps/search/?api=1&query=52.5486,13.4468" data-track="directions_de"><span data-i18n="offices.directions"></span> <svg width="18" height="18"><use href="#arrow-ur"/></svg></a></article>
     </div>
   </div></div></div>
   <div class="blk"><div class="wrap"><div class="sheet two top">
@@ -295,26 +324,27 @@
   <div class="blk alt" id="contact"><div class="wrap"><div class="sheet two top">
     <div class="stack"><h2 data-r data-i18n="contact.section.heading"></h2>
       <div data-r><h3 data-i18n="contact.help.heading"></h3><p class="soft" style="margin:8px 0;max-width:30em" data-i18n="contact.help.body"></p><p><span data-i18n="contact.help.cta"></span>: <span class="copyable">contact@shifa.uz</span></p></div>
-      <div data-r><h3 data-i18n="contact.social.heading"></h3><a class="link" href="https://www.linkedin.com/company/shifauz">LinkedIn <svg width="18" height="18"><use href="#arrow-ur"/></svg></a></div></div>
-    <form id="contact-form" data-r="r" novalidate><h3 data-i18n="contact.form.heading"></h3>
-      <label for="f-name"><span data-i18n="contact.form.name"></span><input id="f-name" name="name" autocomplete="name" required data-i18n-ph="contact.form.name.placeholder"></label>
-      <label for="f-email"><span data-i18n="contact.form.email"></span><input id="f-email" name="email" type="email" autocomplete="email" required data-i18n-ph="contact.form.email.placeholder"></label>
-      <label for="f-msg"><span data-i18n="contact.form.message"></span><textarea id="f-msg" name="message" required data-i18n-ph="contact.form.message.placeholder"></textarea></label>
+      <div data-r><h3 data-i18n="contact.social.heading"></h3><a class="link" href="https://www.linkedin.com/company/shifauz" data-track="linkedin">LinkedIn <svg width="18" height="18"><use href="#arrow-ur"/></svg></a></div></div>
+    <form id="contact-form" data-r="r" action="send-mail.php" method="post" novalidate><h3 data-i18n="contact.form.heading"></h3>
+      <label for="f-name"><span data-i18n="contact.form.name"></span><input id="f-name" name="name" autocomplete="name" maxlength="100" required data-i18n-ph="contact.form.name.placeholder"></label>
+      <label for="f-email"><span data-i18n="contact.form.email"></span><input id="f-email" name="email" type="email" autocomplete="email" maxlength="254" required data-i18n-ph="contact.form.email.placeholder"></label>
+      <label for="f-msg"><span data-i18n="contact.form.message"></span><textarea id="f-msg" name="message" maxlength="5000" required data-i18n-ph="contact.form.message.placeholder"></textarea></label>
+      <input class="hp" type="text" name="company_url" tabindex="-1" autocomplete="off" aria-hidden="true"><input type="hidden" name="_t" value=""><input type="hidden" name="_lang" value="en">
       <button class="btn" type="submit" data-i18n="contact.form.submit"></button><p class="form-msg" id="form-msg" role="status"></p></form>
   </div></div></div>
 </section>
 <!-- ================= PRIVACY ================= -->
 <section class="page" id="p-privacy">
   <div class="hero sub"><svg class="wm" viewBox="0 0 111 81" aria-hidden="true"><use href="#s-mark"/></svg><div class="wrap hero-in">
-    <div class="hero-copy"><h1 data-i18n-lines="privacy.title"></h1><p class="lede" data-i18n="privacy.effective"></p></div>
+    <div class="hero-copy"><h1 tabindex="-1" data-i18n-lines="privacy.title"></h1><p class="lede" data-i18n="privacy.effective"></p></div>
   </div></div>
-  <div class="blk"><div class="wrap"><div class="sheet long"><div class="legal-grid"><nav class="toc" id="legal-toc" aria-label="Contents"></nav><div class="ldoc" id="legal-doc"></div></div></div></div></div>
+  <div class="blk"><div class="wrap"><div class="sheet long"><div class="legal-grid"><nav class="toc" id="legal-toc" aria-label="Contents" data-i18n-aria="a11y.toc"></nav><div class="ldoc" id="legal-doc"></div></div></div></div></div>
 </section>
 
 <!-- ================= DELETE ACCOUNT ================= -->
 <section class="page" id="p-delete-account">
   <div class="hero sub"><svg class="wm" viewBox="0 0 111 81" aria-hidden="true"><use href="#s-mark"/></svg><div class="wrap hero-in">
-    <div class="hero-copy"><h1 data-i18n-lines="deletion.title"></h1><p class="lede"><span data-i18n="deletion.apps"></span> <span data-i18n="deletion.lead"></span></p></div>
+    <div class="hero-copy"><h1 tabindex="-1" data-i18n-lines="deletion.title"></h1><p class="lede"><span data-i18n="deletion.apps"></span> <span data-i18n="deletion.lead"></span></p></div>
   </div></div>
   <div class="blk"><div class="wrap"><div class="sheet long"><div class="del">
     <div class="ldoc">
@@ -322,7 +352,7 @@
       <h2 style="margin-top:22px" data-i18n="deletion.what.heading"></h2><div data-i18n="deletion.what.body" class="ldoc" style="gap:10px"></div>
       <p data-i18n="deletion.more"></p>
     </div>
-    <aside class="mailcard"><span data-i18n="deletion.card.label"></span><span class="addr">contact@shifa.uz</span><span data-i18n="deletion.card.subject"></span><a class="btn white" href="mailto:contact@shifa.uz?subject=Delete%20my%20account"><span data-i18n="deletion.card.cta"></span> <svg width="18" height="18"><use href="#arrow-ur"/></svg></a></aside>
+    <aside class="mailcard"><span data-i18n="deletion.card.label"></span><span class="addr">contact@shifa.uz</span><span data-i18n="deletion.card.subject"></span><a class="btn white" href="mailto:contact@shifa.uz?subject=Delete%20my%20account" data-track="delete_account_email"><span data-i18n="deletion.card.cta"></span> <svg width="18" height="18"><use href="#arrow-ur"/></svg></a></aside>
   </div></div></div></div>
 </section>
 </main>
@@ -332,16 +362,19 @@
     <div><a class="brand" href="#home" data-go="home"><span class="mark"><svg viewBox="0 0 111 81"><use href="#s-mark"/></svg></span>SHIFA</a><p class="soft" style="margin-top:18px" data-i18n="footer.brand.body"></p></div>
     <div class="foot-cols">
       <div><h3 data-i18n="footer.nav.heading"></h3><ul><li><a href="#home" data-go="home" data-i18n="nav.product"></a></li><li><a href="#patients" data-go="patients" data-i18n="nav.features"></a></li><li><a href="#future" data-go="future" data-i18n="nav.future"></a></li><li><a href="#pricing" data-go="pricing" data-i18n="nav.pricing"></a></li><li><a href="#about" data-go="about" data-i18n="nav.contact"></a></li><li><a href="#home" data-go="home" data-scroll="download" data-i18n="nav.download"></a></li></ul></div>
-      <div><h3 data-i18n="footer.legal.heading"></h3><ul><li><a href="#privacy" data-go="privacy" data-i18n="footer.legal.privacy"></a></li><li><a href="#privacy" data-go="privacy" data-i18n="footer.legal.gdpr"></a></li><li><a href="#delete-account" data-go="delete-account" data-i18n="footer.legal.deletion"></a></li></ul></div>
-      <div><h3 data-i18n="footer.social.heading"></h3><ul><li><a href="https://www.linkedin.com/company/shifauz">LinkedIn</a></li></ul></div>
+      <div><h3 data-i18n="footer.legal.heading"></h3><ul><li><a href="#privacy" data-go="privacy" data-i18n="footer.legal.privacy"></a></li><li><a href="#privacy" data-go="privacy" data-i18n="footer.legal.gdpr"></a></li><li><a href="#delete-account" data-go="delete-account" data-i18n="footer.legal.deletion"></a></li><li><button type="button" class="linkish" data-consent-open data-i18n="cookie.settings"></button></li></ul></div>
+      <div><h3 data-i18n="footer.social.heading"></h3><ul><li><a href="https://www.linkedin.com/company/shifauz" data-track="linkedin">LinkedIn</a></li></ul></div>
     </div>
   </div>
   <div class="legal"><span data-i18n="footer.legal.entity"></span><span data-i18n="footer.copyright"></span></div>
 </div></footer>
-<script src="js/translations.js"></script>
-<script src="js/lang/de.js"></script>
-<script src="js/lang/ru.js"></script>
-<script src="js/lang/uz.js"></script>
-<script src="js/main.js"></script>
+
+<!-- Consent sheet: shown by initConsent() when no decision is stored; reopened from the footer. -->
+<section class="consent" id="consent" aria-labelledby="consent-title" hidden>
+  <h2 class="consent-title" id="consent-title" data-i18n="cookie.title"></h2>
+  <p data-i18n="cookie.body"></p>
+  <a href="#privacy" data-go="privacy" data-i18n="cookie.link"></a>
+  <div class="consent-btns"><button type="button" class="btn" data-consent="denied" data-i18n="cookie.decline"></button><button type="button" class="btn" data-consent="granted" data-i18n="cookie.accept"></button></div>
+</section>
 </body>
 </html>
