@@ -827,13 +827,18 @@
       return target;
     };
 
+    // On narrow screens the nav scrolls sideways: keep the current page's pill centred. After a view
+    // transition, not inside it: a row scrolled between the two snapshots cross-fades into a double
+    // image of the links, and the pill would slide to where its link was before the scroll.
+    const centrePill = () => {
+      const links = $('.links'), active = $('.links a[aria-current]');
+      if (links && active && links.scrollWidth > links.clientWidth) links.scrollLeft = active.offsetLeft - links.clientWidth / 2 + active.offsetWidth / 2;
+    };
+
     const show = (page, previous, anchor, moveFocus) => {
       $$('.page').forEach(p => p.classList.toggle('is-active', p.id === 'p-' + page));
       $$('.links a').forEach(a => (a.dataset.go === page ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
       const target = scrollToAnchor(anchor, false);
-      // On narrow screens the nav scrolls sideways: keep the current page's pill centred.
-      const links = $('.links'), active = $('.links a[aria-current]');
-      if (links && active && links.scrollWidth > links.clientWidth) links.scrollLeft = active.offsetLeft - links.clientWidth / 2 + active.offsetWidth / 2;
       updateTitle();
       if (moveFocus) focusHeading(target || $('#p-' + page));
       emit('shifa:pagechange', { page, previous });
@@ -856,7 +861,8 @@
       delete root.dataset.vt;
       if (event) { root.style.setProperty('--cx', event.clientX + 'px'); root.style.setProperty('--cy', event.clientY + 'px'); }
       const run = () => show(page, previous, anchor, true);
-      if (document.startViewTransition && !reduceMotion) document.startViewTransition(run); else run();
+      if (document.startViewTransition && !reduceMotion) document.startViewTransition(run).finished.then(centrePill, centrePill);
+      else { run(); centrePill(); }
     };
 
     on('click', e => {
@@ -890,6 +896,7 @@
     current = page;
     handledHash = location.hash;
     show(page, null, anchor, false);
+    centrePill();
   }
 
   /* ======================= 6. Entry point ======================= */

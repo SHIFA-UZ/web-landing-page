@@ -99,8 +99,11 @@ Features never call each other; they react to these events.
   a view transition and without moving focus.
 - **Clicking the current page:** no page change; it scrolls to the anchor, or to the top.
 - **`show()`** toggles `.is-active`, sets `aria-current="page"` on the matching `.links a`, jumps to
-  the anchor or the top, centres the active pill when the nav row scrolls sideways (narrow screens),
-  sets `document.title`, moves focus, and emits `shifa:pagechange`.
+  the anchor or the top, sets `document.title`, moves focus, and emits `shifa:pagechange`.
+- **Nav row on narrow screens:** when the links scroll sideways, `centrePill()` scrolls the current
+  page's pill to the middle once the view transition has finished (or at once without one). Doing it
+  inside the transition captured the row mid-scroll: the old and new nav cross-faded into a double
+  image of the links.
 - **Titles:** `pageTitle()` returns `meta.title.home` for home and `"<label> – SHIFA"` for the other
   pages, from `TITLE_KEYS` (`NAV_LABEL_KEYS` plus `privacy` and `delete-account`); a page without a
   title key gets the home title. Analytics gets
