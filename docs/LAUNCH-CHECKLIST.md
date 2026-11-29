@@ -48,10 +48,9 @@ test to run after every deploy. Tick an item only when its "done" condition hold
   `https://shifa.uz/*` and `https://www.shifa.uz/*` in Google Cloud console → APIs & Services →
   Credentials. Done: a request from another origin is rejected and the site still reports to
   DebugView.
-- [ ] **Social preview image.** `og:image` and `twitter:image` in `index.html` point to the
-  430 × 430 logo (`assets/images/logo.png`), marked with a TODO. Done: a 1200 × 630 image is in
-  `assets/images/`, both tags and `og:image:width` / `og:image:height` point to it, and a share
-  preview (for example in a messenger) shows it.
+- [ ] **Social preview image.** `assets/images/og.jpg` (1200 × 630) is wired into `og:image` and
+  `twitter:image`. Done: a share of `https://shifa.uz` in Telegram and LinkedIn shows the large card
+  (both cache previews: use their preview debuggers to refresh).
 - [ ] **Real contact form submission on the server.** Done: a message sent from shifa.uz arrives at
   contact@shifa.uz and the sender gets the confirmation email in the page language.
 - [ ] **Safari, iOS and Firefox.** Done: every page checked in each. Expected fallbacks, from the
