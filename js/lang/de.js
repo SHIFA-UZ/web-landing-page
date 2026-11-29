@@ -185,7 +185,7 @@ TRANSLATIONS.de = {
   "footer.copyright": "© 2026 SHIFA. Alle Rechte vorbehalten.",
   "footer.legal.entity": "SHIFA TELEMEDICINE TECHNOLOGIES · Gegründet am 16. Februar 2026 · Usbekistan",
   "privacy.title": "Datenschutzerklärung",
-  "privacy.effective": "Gültig ab: 1. Dezember 2026",
+  "privacy.effective": "Gültig ab: 30. November 2026",
   "privacy.lead": "Bei SHIFA (shifa.uz) schätzen wir Ihre Privatsphäre und verpflichten uns, Ihre personenbezogenen Daten gemäß der EU-Datenschutz-Grundverordnung (DSGVO) zu schützen. Diese Datenschutzerklärung erläutert, welche Informationen wir erheben, wie wir sie verwenden, die Rechtsgrundlage der Verarbeitung und Ihre Rechte.",
   "privacy.s1.heading": "1. Verantwortlicher",
   "privacy.s1.intro": "Der für diese Website verantwortliche Datenverantwortliche ist:",

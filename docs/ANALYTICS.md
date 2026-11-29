@@ -45,6 +45,10 @@ Settings applied in code (`js/analytics.js`):
 
 ## URLs sent to Google
 
+First line of defence: `js/theme-init.js` runs before every other script and removes all query
+parameters except an allow-list (`lang`, `theme`, `debug_analytics`, `utm_source`, `utm_medium`,
+`utm_campaign`) from the address bar, so neither Umami nor Google Analytics can see anything else.
+
 By default GA4 reads `location.href` (including any query string, which can carry an email address
 from a link such as `/?email=alice@example.com#contact`) and `document.referrer` (another site's
 full URL). The SDK never gets either:

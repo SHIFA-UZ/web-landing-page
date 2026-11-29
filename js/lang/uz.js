@@ -203,7 +203,7 @@ TRANSLATIONS.uz = {
   "footer.copyright": "© 2026 SHIFA. Barcha huquqlar himoyalangan.",
   "footer.legal.entity": "SHIFA TELEMEDICINE TECHNOLOGIES · 2026-yil 16-fevralda tashkil etilgan · Oʻzbekiston",
   "privacy.title": "Maxfiylik siyosati",
-  "privacy.effective": "Kuchga kirish sanasi: 2026-yil 1-dekabr",
+  "privacy.effective": "Kuchga kirish sanasi: 2026-yil 30-noyabr",
   "privacy.lead": "SHIFA (shifa.uz) da biz sizning maxfiyligingizni qadrlaymiz va shaxsiy maʻlumotlaringizni Yevropa Ittifoqining Umumiy maʻlumotlarni himoya qilish reglamenti (GDPR) ga muvofiq himoya qilishga intilamiz. Ushbu Maxfiylik siyosati qanday maʻlumotlar toʻplashimiz, ulardan qanday foydalanishimiz, qayta ishlashning huquqiy asosi va sizning huquqlaringiz haqida tushuntiradi.",
   "privacy.s1.heading": "1. Maʻlumotlar nazoratchisi",
   "privacy.s1.intro": "Ushbu veb-sayt uchun masʻul maʻlumotlar nazoratchisi:",

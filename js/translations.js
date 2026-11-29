@@ -205,7 +205,7 @@ const TRANSLATIONS = {
     "footer.copyright": "© 2026 SHIFA. All rights reserved.",
     "footer.legal.entity": "SHIFA TELEMEDICINE TECHNOLOGIES · Founded 16 February 2026 · Uzbekistan",
     "privacy.title": "Privacy Policy",
-    "privacy.effective": "Effective Date: December 1, 2026",
+    "privacy.effective": "Effective Date: November 30, 2026",
     "privacy.lead": "At SHIFA (shifa.uz), we value your privacy and are committed to protecting your personal data in accordance with the EU General Data Protection Regulation (GDPR). This Privacy Policy explains what information we collect, how we use it, the legal basis for processing, and your rights.",
     "privacy.s1.heading": "1. Data Controller",
     "privacy.s1.intro": "The data controller responsible for this website is:",

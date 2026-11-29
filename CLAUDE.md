@@ -51,6 +51,11 @@ and with reduced motion on.
 - **Theme.** `js/theme-init.js` sets `data-theme` on `<html>` before first paint (from `?theme=` or
   `shifa-theme`); without it the OS setting applies through `prefers-color-scheme`. Dark values are
   in `css/base/tokens.css`.
+- **Query strings.** `js/theme-init.js` also rewrites the address bar before any other script runs,
+  keeping only the parameters the site knows (`lang`, `theme`, `debug_analytics`, `utm_source`,
+  `utm_medium`, `utm_campaign`, each checked against a pattern). Anything else is dropped, so a link
+  such as `/?email=…` cannot reach Umami or Google Analytics through the page URL. To accept a new
+  parameter, add it to `ALLOWED` there.
 - **Components rendered from tables.** The showcase, pricing tickets, testimonials, booking demo
   rows, chat, privacy page and "next page" bands are built in `main.js` from constants
   (`SHOWCASES`, `PLANS`, `CLINIC_LOGOS`, `SLOTS`, `BOOKED_ROWS`, `PAGE_SEQUENCE`) plus translation keys.
@@ -295,9 +300,6 @@ Verified in the code, not yet fixed:
 
 - **Uzbek apostrophes:** Manrope has no glyphs for `ʻ` (U+02BB) and `ʼ` (U+02BC), so they render in
   the fallback font.
-- **Umami gets the full URL:** the Umami script sends the page URL with its query string; a link
-  carrying personal data in the query (`?email=…`) would reach Umami. `data-exclude-search="true"`
-  on the script tag would strip it.
 - **Dead code:** `data-nav` (set by `go()`, read by no CSS); the hover lift on `.quote` and `.ticket`
   never applies because the entrance rule `.js [data-r].in { transform: none }` wins (noted in
   their CSS); `<span class="dl-accent">` in `download.heading` has no styles; 23 unused translation
@@ -310,7 +312,6 @@ Verified in the code, not yet fixed:
 - **`send-mail.php`:** `http://localhost:8000` is an allowed origin, and a hard-coded email address
   skips and resets the rate limit for its sender's IP.
 - **No SRI** on external resources (see Security).
-- **Social preview** uses the 430 × 430 logo, not a 1200 × 630 image.
 - **Inline `style` attributes** in `index.html` (14) and in `main.js` templates, which keep
   `'unsafe-inline'` in `style-src`.
 - **Timers** (`setInterval` in the hero phone, chat, twin, cycle) are never cleared; they skip work
