@@ -8,6 +8,7 @@
 html {
   background: var(--canvas);
   scrollbar-color: var(--teal) var(--canvas);
+  -webkit-tap-highlight-color: transparent; /* no grey/blue box flashing over links and buttons on tap */
 }
 
 body {
