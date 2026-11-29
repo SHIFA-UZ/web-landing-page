@@ -29,7 +29,7 @@ function makeDocument(cookies = {}) {
   };
 }
 
-// Fake SDK that records every call in order.
+// Fake SDK that records every call in order. `supported` may be a promise, to hold isSupported().
 function makeSdk({ supported = true } = {}) {
   const calls = [];
   const analytics = { id: 'analytics' };
@@ -46,17 +46,20 @@ function makeSdk({ supported = true } = {}) {
   return { calls, modules: { 'firebase-app.js': app, 'firebase-analytics.js': fa } };
 }
 
-// Builds a fresh page. `importFails` makes the dynamic import reject.
-function page({ config = CONFIG, storage = makeStorage(), cookies = {}, nav = {}, search = '', sdk = makeSdk(), importFails = false } = {}) {
+// Builds a fresh page. `importFails` makes the dynamic import reject. The default URL carries an
+// email address in the query string, which must never reach the SDK.
+const HREF_QUERY = '?email=alice@example.com&ref=newsletter';
+function page({ config = CONFIG, storage = makeStorage(), cookies = {}, nav = {}, search = HREF_QUERY, referrer = '', sdk = makeSdk(), importFails = false } = {}) {
   const imports = [];
   const debugLines = [];
   const win = {
     SHIFA_FIREBASE_CONFIG: config,
     navigator: { ...nav },
-    location: { search, hostname: 'www.shifa.uz' },
-    document: makeDocument(cookies),
+    location: { search, hostname: 'www.shifa.uz', origin: 'https://www.shifa.uz', pathname: '/', href: 'https://www.shifa.uz/' + search + '#contact', hash: '#contact' },
+    document: Object.assign(makeDocument(cookies), { referrer }),
     console: { debug: (...a) => debugLines.push(a.join(' ')), error: console.error, log: console.log },
     URLSearchParams,
+    URL,
     indexedDB: { deleted: [], deleteDatabase(name) { this.deleted.push(name); } },
     __SHIFA_ANALYTICS_TEST_HOOK__: {
       importModule: async (url) => {
@@ -80,6 +83,8 @@ function page({ config = CONFIG, storage = makeStorage(), cookies = {}, nav = {}
 // Objects created inside the vm context have other prototypes; compare them as plain JSON.
 const plain = (x) => JSON.parse(JSON.stringify(x));
 const events = (sdk) => plain(sdk.calls.filter((c) => c[0] === 'logEvent').map((c) => [c[1], c[2]]));
+const calls = (sdk, name) => sdk.calls.filter((c) => c[0] === name);
+const HOME = 'https://www.shifa.uz/#home';
 const tests = [];
 const test = (name, fn) => tests.push([name, fn]);
 
@@ -153,7 +158,7 @@ test('events queue while loading and flush in order', async () => {
   assert.equal(events(p.sdk).length, 0, 'nothing sent before the SDK is ready');
   await tick(); await tick();
   assert.deepEqual(events(p.sdk), [
-    ['page_view', { page_id: 'home', page_title: 'Shifa', language: 'en' }],
+    ['page_view', { page_id: 'home', page_title: 'Shifa', language: 'en', page_location: HOME }],
     ['cta_click', { cta: 'download', page_id: 'home' }],
     ['theme_change', { theme: 'dark' }]
   ]);
@@ -183,6 +188,8 @@ test('parameters are allow-listed and personal-looking values dropped', async ()
   p.api.track('twin_proposal', 'not-an-object');
   p.api.track('made_up_event', { a: 1 });
   p.api.track('__proto__', {});
+  p.api.track('constructor', {});
+  p.api.track('toString', {});
   assert.deepEqual(events(p.sdk), [
     ['contact_form_submit', { result: 'success' }],
     ['cta_click', { cta: 'x'.repeat(100) }],
@@ -214,14 +221,87 @@ test('decline after accept disables collection and deletes GA cookies and Fireba
   ]);
 });
 
-test('decline while the SDK is loading disables it once ready', async () => {
+test('decline while the SDK modules load: Firebase is never initialised', async () => {
   const p = page();
   p.api.setConsent(true);
   p.api.track('cta_click', { cta: 'queued' });
   p.api.setConsent(false);
-  await tick(); await tick();
-  assert.equal(events(p.sdk).length, 0);
-  assert.deepEqual(p.sdk.calls.at(-1), ['setAnalyticsCollectionEnabled', false]);
+  for (let i = 0; i < 5; i++) await tick();
+  assert.equal(p.imports.length, 2, 'the imports were already under way');
+  assert.equal(calls(p.sdk, 'initializeApp').length, 0);
+  assert.equal(calls(p.sdk, 'initializeAnalytics').length, 0);
+  assert.equal(p.sdk.calls.length, 0, 'no SDK call at all, not even setConsent');
+});
+
+test('decline while isSupported() is pending: Firebase is never initialised', async () => {
+  let supported;
+  const sdk = makeSdk({ supported: new Promise((r) => { supported = r; }) });
+  const p = page({ sdk });
+  p.api.setConsent(true);
+  await tick(); await tick(); // imports resolved, isSupported() still pending
+  p.api.setConsent(false);
+  supported(true);
+  for (let i = 0; i < 5; i++) await tick();
+  assert.equal(p.sdk.calls.length, 0);
+});
+
+test('accept, decline, accept while loading: initialised once, with the latest page', async () => {
+  const p = page();
+  p.api.track('page_view', { page_id: 'pricing' });
+  p.api.setConsent(true);
+  p.api.setConsent(false);
+  p.api.setConsent(true);
+  p.api.track('page_view', { page_id: 'about' });
+  for (let i = 0; i < 5; i++) await tick();
+  assert.equal(calls(p.sdk, 'initializeApp').length, 1);
+  assert.equal(calls(p.sdk, 'initializeAnalytics').length, 1);
+  assert.deepEqual(events(p.sdk), [['page_view', { page_id: 'about', page_location: 'https://www.shifa.uz/#about' }]]);
+
+  // Accept, decline (loading stops), accept again later: loads again and initialises once.
+  const q = page();
+  q.api.setConsent(true);
+  q.api.setConsent(false);
+  for (let i = 0; i < 5; i++) await tick();
+  assert.equal(q.sdk.calls.length, 0);
+  q.api.setConsent(true);
+  for (let i = 0; i < 5; i++) await tick();
+  assert.equal(q.imports.length, 4);
+  assert.equal(calls(q.sdk, 'initializeAnalytics').length, 1);
+});
+
+test('the SDK never gets the raw URL: sanitised page_location and page_referrer', async () => {
+  const p = page({ referrer: 'https://mail.example.com/inbox?to=alice@example.com#msg' });
+  p.api.track('page_view', { page_id: 'about', page_location: 'https://evil.example/?email=alice@example.com' });
+  p.api.setConsent(true);
+  for (let i = 0; i < 5; i++) await tick();
+  p.api.track('page_view', { page_id: 'pricing' });
+  p.api.track('page_view', { page_id: 'x?email=bob@example.com' }); // not a page id: no fragment
+  const cfg = plain(calls(p.sdk, 'initializeAnalytics')[0][1].config);
+  assert.equal(cfg.page_location, 'https://www.shifa.uz/#about');
+  assert.equal(cfg.page_referrer, 'https://mail.example.com');
+  assert.equal(cfg.send_page_view, false);
+  assert.deepEqual(events(p.sdk).map(([, e]) => e.page_location), [
+    'https://www.shifa.uz/#about', 'https://www.shifa.uz/#pricing', 'https://www.shifa.uz/'
+  ]);
+  const everything = JSON.stringify(plain(p.sdk.calls));
+  for (const leak of ['alice', 'bob', 'email', 'newsletter', 'evil', 'inbox', '?']) {
+    assert.ok(!everything.includes(leak), 'no SDK call contains ' + leak);
+  }
+});
+
+test('page_location without a page_view yet, and empty or opaque referrers', async () => {
+  const p = page({ storage: makeStorage({ 'shifa-cookies': 'granted' }) });
+  p.api.init();
+  for (let i = 0; i < 5; i++) await tick();
+  const cfg = calls(p.sdk, 'initializeAnalytics')[0][1].config;
+  assert.equal(cfg.page_location, 'https://www.shifa.uz/', 'origin and path only, no query');
+  assert.equal(cfg.page_referrer, '');
+  for (const referrer of ['about:blank', 'not a url']) {
+    const q = page({ referrer, storage: makeStorage({ 'shifa-cookies': 'granted' }) });
+    q.api.init();
+    for (let i = 0; i < 5; i++) await tick();
+    assert.equal(calls(q.sdk, 'initializeAnalytics')[0][1].config.page_referrer, '', referrer);
+  }
 });
 
 test('legacy stored values: declined = decision, accepted = ask again', async () => {
@@ -251,7 +331,7 @@ test('Do Not Track / GPC count as declined until an explicit opt-in', async () =
     p.api.setConsent(true);
     await tick(); await tick();
     assert.equal(p.imports.length, 2);
-    assert.deepEqual(events(p.sdk), [['page_view', { page_id: 'home' }]]);
+    assert.deepEqual(events(p.sdk), [['page_view', { page_id: 'home', page_location: HOME }]]);
   }
 });
 
@@ -286,7 +366,7 @@ test('import failure and unsupported browsers are silent no-ops', async () => {
 });
 
 test('debug flag enables GA debug mode and logs accepted events', async () => {
-  const p = page({ search: '?debug_analytics=1', storage: makeStorage({ 'shifa-cookies': 'granted' }) });
+  const p = page({ search: '?debug_analytics=1&email=alice@example.com', storage: makeStorage({ 'shifa-cookies': 'granted' }) });
   p.api.init();
   await tick(); await tick();
   p.api.track('theme_change', { theme: 'light' });

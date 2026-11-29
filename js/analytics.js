@@ -2,6 +2,7 @@
 //
 // Nothing here touches the network until the visitor opts in AND js/firebase-config.js holds a
 // complete config. Every public function swallows its own errors, so analytics can never break the page.
+// The SDK never sees the raw URL or referrer: see "URLs sent to Google" below.
 //
 //   window.ShifaAnalytics.init()              idempotent; loads Firebase if consent is stored
 //   window.ShifaAnalytics.setConsent(bool)    persists the choice; true loads + enables, false disables
@@ -83,6 +84,27 @@
     return privacySignal() ? false : null;
   }
 
+  // ---- URLs sent to Google ----------------------------------------------------------------------
+
+  // By default GA4 sends location.href (with any query string, which can carry an email address
+  // from a link) and document.referrer (another site's full URL). Neither is ever read by the SDK
+  // here: every hit carries this page_location (origin + path + '#<page id>', no query) and the
+  // referrer's origin only. The page id comes from page_view and must look like one.
+  const PAGE_ID = /^[a-z][a-z0-9-]{0,39}$/;
+  let currentPageId = null; // last valid page_id passed with page_view, with or without consent
+
+  function pageLocation(pageId) {
+    const base = location.origin + location.pathname;
+    return typeof pageId === 'string' && PAGE_ID.test(pageId) ? base + '#' + pageId : base;
+  }
+
+  function pageReferrer() {
+    try {
+      const origin = document.referrer ? new URL(document.referrer).origin : '';
+      return origin === 'null' ? '' : origin;
+    } catch (_) { return ''; }
+  }
+
   // ---- config + loading -------------------------------------------------------------------------
 
   // Returns a clean copy of the config, or null if anything required is missing.
@@ -99,7 +121,16 @@
     return out;
   }
 
-  function load() {
+  // The visitor can decline while the SDK loads. Checked after every await: initializeApp() and
+  // initializeAnalytics() make the first requests to Google, so they must not run after a decline.
+  function withdrawnWhileLoading() {
+    if (decision() === true) return false;
+    state = 'idle'; // a later opt-in on this page loads again (the modules are cached)
+    log('consent withdrawn while loading: not initialised');
+    return true;
+  }
+
+  async function load() {
     if (state !== 'idle') return;
     const config = readConfig();
     if (!config) {
@@ -110,47 +141,48 @@
     }
     state = 'loading';
     log('loading Firebase SDK');
-    Promise.all([importModule(SDK_BASE + 'firebase-app.js'), importModule(SDK_BASE + 'firebase-analytics.js')])
-      .then(([appModule, fa]) => fa.isSupported().then((supported) => {
-        if (!supported) throw new Error('browser not supported');
-        // Consent Mode defaults, applied before the first hit. Only analytics storage follows the
-        // visitor's choice (we only get here after an opt-in); all advertising types stay denied.
-        fa.setConsent({
-          ad_storage: 'denied',
-          ad_user_data: 'denied',
-          ad_personalization: 'denied',
-          analytics_storage: decision() === true ? 'granted' : 'denied',
-          functionality_storage: 'denied',
-          personalization_storage: 'denied',
-          security_storage: 'denied'
-        });
-        const gtagConfig = {
-          send_page_view: false,                  // hash routing: page_view is sent manually
-          allow_google_signals: false,
-          allow_ad_personalization_signals: false,
-          cookie_expires: COOKIE_MAX_AGE
-        };
-        if (debug) gtagConfig.debug_mode = true;  // shows events in Firebase/GA DebugView
-        const app = appModule.initializeApp(config, 'shifa-analytics');
-        sdk = {
-          analytics: fa.initializeAnalytics(app, { config: gtagConfig }),
-          logEvent: fa.logEvent,
-          setConsent: fa.setConsent,
-          setAnalyticsCollectionEnabled: fa.setAnalyticsCollectionEnabled
-        };
-        state = 'ready';
-        log('ready');
-        if (decision() !== true) {
-          applyConsent(false); // declined while the SDK was loading
-        } else {
-          queue.splice(0).forEach(([name, params]) => send(name, params));
-        }
-      }))
-      .catch((err) => {
-        state = 'failed';
-        queue.length = 0;
-        log('not loaded:', err && err.message ? err.message : err);
+    try {
+      const [appModule, fa] = await Promise.all([importModule(SDK_BASE + 'firebase-app.js'), importModule(SDK_BASE + 'firebase-analytics.js')]);
+      if (withdrawnWhileLoading()) return;
+      if (!(await fa.isSupported())) throw new Error('browser not supported');
+      if (withdrawnWhileLoading()) return;
+      // Consent Mode defaults, applied before the first hit. Only analytics storage follows the
+      // visitor's choice (granted: checked just above); all advertising types stay denied.
+      fa.setConsent({
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        analytics_storage: 'granted',
+        functionality_storage: 'denied',
+        personalization_storage: 'denied',
+        security_storage: 'denied'
       });
+      const gtagConfig = {
+        send_page_view: false,                  // hash routing: page_view is sent manually
+        // Config-scoped, so they apply to every hit of this tag instead of location.href and
+        // document.referrer (see "URLs sent to Google").
+        page_location: pageLocation(currentPageId),
+        page_referrer: pageReferrer(),
+        allow_google_signals: false,
+        allow_ad_personalization_signals: false,
+        cookie_expires: COOKIE_MAX_AGE
+      };
+      if (debug) gtagConfig.debug_mode = true;  // shows events in Firebase/GA DebugView
+      const app = appModule.initializeApp(config, 'shifa-analytics');
+      sdk = {
+        analytics: fa.initializeAnalytics(app, { config: gtagConfig }),
+        logEvent: fa.logEvent,
+        setConsent: fa.setConsent,
+        setAnalyticsCollectionEnabled: fa.setAnalyticsCollectionEnabled
+      };
+      state = 'ready';
+      log('ready');
+      queue.splice(0).forEach(([name, params]) => send(name, params));
+    } catch (err) {
+      state = 'failed';
+      queue.length = 0;
+      log('not loaded:', err && err.message ? err.message : err);
+    }
   }
 
   // Switches a loaded SDK on or off for this page.
@@ -198,8 +230,8 @@
   }
 
   function sanitise(name, params) {
+    if (!Object.hasOwn(EVENTS, name)) return null;
     const allowed = EVENTS[name];
-    if (!allowed) return null;
     const out = {};
     if (!params || typeof params !== 'object') return out;
     for (const key of allowed) {
@@ -261,6 +293,10 @@
     try {
       const clean = sanitise(name, params);
       if (!clean) { log('rejected unknown event', name); return; }
+      if (name === 'page_view') {
+        if (typeof clean.page_id === 'string' && PAGE_ID.test(clean.page_id)) currentPageId = clean.page_id;
+        clean.page_location = pageLocation(clean.page_id);
+      }
       if (decision() !== true) {
         if (name === 'page_view') lastPageView = clean; // kept in memory only, never stored
         return;
