@@ -105,6 +105,7 @@
 /* ---------- steps ---------- */
 .steps {
   display: grid;
+  align-content: start; /* main.js reserves the height with the longest step open; steps stay packed at the top */
   gap: 8px;
 }
 

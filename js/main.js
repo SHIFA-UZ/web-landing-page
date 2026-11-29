@@ -41,6 +41,35 @@
   const emit = (name, detail) => document.dispatchEvent(new CustomEvent(name, { detail }));
   const on = (name, fn) => document.addEventListener(name, fn);
 
+  // For widgets whose autoplay changes their height: el keeps (min-height) the height of its tallest
+  // state, so the page below never moves. The states are measured on a hidden copy next to el:
+  // apply(copy, k) puts the copy into state k (0 to count - 1); the live element is not touched.
+  // Measured again after a language change, a width change or a web font load (at once when el is
+  // visible, else when its page opens), not on every page visit; never with reduced motion (no
+  // autoplay then).
+  function reserveTallest(el, count, apply) {
+    let stale = true;
+    const measure = () => {
+      if (reduceMotion || !stale || !el.offsetParent) return;
+      stale = false;
+      const probe = el.cloneNode(true);
+      [probe, ...$$('[id]', probe)].forEach(x => x.removeAttribute('id'));
+      probe.setAttribute('aria-hidden', 'true');
+      probe.style.cssText = `position:absolute;visibility:hidden;min-height:0;width:${el.offsetWidth}px`;
+      el.after(probe);
+      let tallest = 0;
+      for (let k = 0; k < count; k++) { apply(probe, k); tallest = Math.max(tallest, probe.offsetHeight); }
+      probe.remove();
+      el.style.minHeight = tallest + 'px';
+    };
+    const invalidate = () => { stale = true; measure(); };
+    let width = innerWidth;
+    addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; invalidate(); } });
+    document.fonts?.addEventListener?.('loadingdone', invalidate);
+    on('shifa:langchange', invalidate);
+    on('shifa:pagechange', measure);
+  }
+
   // Analytics is optional (blocked, not deployed yet, or broken): every call is guarded.
   // Only ids and enums go in here, never names, emails or other free text.
   function track(name, params = {}) {
@@ -468,32 +497,15 @@
       }, 9000);
     };
 
-    // The examples differ in length. The box keeps the height of the longest one (measured on a
-    // hidden copy), so the typing and the next example grow the bubble inside the box instead of
-    // moving everything below it. Again after fonts load and when the width changes.
-    const reserve = () => {
-      if (reduceMotion || !box.offsetParent) return;
-      const probe = box.cloneNode(true);
-      [probe, ...$$('[id]', probe)].forEach(el => el.removeAttribute('id'));
-      probe.setAttribute('aria-hidden', 'true');
-      probe.style.cssText = `position:absolute;visibility:hidden;min-height:0;width:${box.offsetWidth}px`;
-      box.after(probe);
+    // The examples differ in length: the box keeps the height of the longest, so the typing and the
+    // next example grow the bubble inside the box instead of moving everything below it.
+    reserveTallest(box, 3, (probe, k) => {
       const [q, a] = $$('.bub', probe);
-      let tallest = 0;
-      for (let k = 1; k <= 3; k++) {
-        q.textContent = t(`ai.widget.msg${k}.user`);
-        a.innerHTML = t(`ai.widget.msg${k}.ai`);
-        tallest = Math.max(tallest, probe.offsetHeight);
-      }
-      probe.remove();
-      box.style.minHeight = tallest + 'px';
-    };
-    const fit = () => { reserve(); document.fonts?.ready.then(reserve); };
-    let width = innerWidth;
-    addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; fit(); } });
-    on('shifa:pagechange', e => { if (e.detail.page === 'home') fit(); });
+      q.textContent = t(`ai.widget.msg${k + 1}.user`);
+      a.innerHTML = t(`ai.widget.msg${k + 1}.ai`);
+    });
 
-    on('shifa:langchange', () => { play(false); fit(); });
+    on('shifa:langchange', () => play(false));
     if (reduceMotion || !('IntersectionObserver' in window)) return;
     const io = new IntersectionObserver(entries => {
       if (!entries.some(e => e.isIntersecting)) return;
@@ -549,6 +561,12 @@
     }));
     setStep(0);
     if (reduceMotion) return;
+    // Only the current step is open and the texts differ in length: the list keeps its height with
+    // the longest step open, so autoplay does not move the blocks below. No transition on the copy.
+    reserveTallest(steps[0].parentElement, steps.length, (probe, k) => [...probe.children].forEach((li, j) => {
+      li.classList.toggle('on', j === k);
+      $$('span', li).forEach(span => { span.style.transition = 'none'; });
+    }));
     setInterval(() => {
       if (ring.offsetParent && Date.now() > holdUntil) setStep((index + 1) % steps.length);
     }, 3600);

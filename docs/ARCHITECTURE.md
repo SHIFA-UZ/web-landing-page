@@ -283,15 +283,20 @@ See [Feature showcase](#feature-showcase-patients-and-doctors).
 | Hero phone | `initPhones()` | `.phone[data-cycle="p-home,…"]` | builds the frame; cross-fades the listed screens every 3.2 s while visible |
 | Pointer tilt | `initTilt()` | `.hero-art`, `.show-stage` | tilts `.frame` with the pointer; fine pointers only |
 | Booking demo | `initBookingDemo()` | `#slots`, `#rows`, `#patient-note`, `#kpi-visits`, `#type-clinic`, `#type-video` | picking a slot adds a "requested" row for a sample patient to the doctor's list (view transition), confirms it after 1.4 s, updates the visit count; the visit type toggle changes the row. Sends `booking_demo_slot`. All names are sample data in `BOOKED_ROWS` |
-| Shifa AI chat | `initChat()` | `#chat`, `#chat-q`, `#chat-a` | starts when its block is in view: typing dots for 0.9 s, then the answer word by word (40 ms); next example every 9 s (`ai.widget.msg1..3`); the box keeps the height of the longest example (measured on a hidden copy), so the page below does not move. Reduced motion: first example, static |
+| Shifa AI chat | `initChat()` | `#chat`, `#chat-q`, `#chat-a` | starts when its block is in view: typing dots for 0.9 s, then the answer word by word (40 ms); next example every 9 s (`ai.widget.msg1..3`); the box keeps the height of the longest example (`reserveTallest()`), so the page below does not move. Reduced motion: first example, static |
 | Twin hotspots | `initTwinHotspots()` | `#twin .dot`, `.hot` | moves `.on` across the three dots and cards every 2.4 s; not interactive |
 | Twin proposal | `initProposal()` | `#prop-accept`, `#prop-change`, `#prop-reject` | writes the `data-s` key (`future.accepted` / `changed` / `rejected`) into `#prop-status`; sends `twin_proposal` with `accept` / `change` / `reject` |
-| Cycle diagram | `initCycle()` | `#ring`, `#loop li` | five steps; autoplay every 3.6 s; a click on a step or ring node holds that step for 12 s; ring fill via `--p` (registered with `@property`) |
+| Cycle diagram | `initCycle()` | `#ring`, `#loop li` | five steps; autoplay every 3.6 s; a click on a step or ring node holds that step for 12 s; ring fill via `--p` (registered with `@property`); the step list keeps its height with the longest step open (`reserveTallest()`), so autoplay does not move the blocks below |
 | Pricing | `initPricing()` | `#tickets` | renders `PLANS` on each language change; price format per language, see [`I18N.md`](I18N.md#prices) |
 | Testimonials | `initQuotes()` | `#quotes` | renders four quotes with logos from `CLINIC_LOGOS` |
 | Privacy page | `initLegal()` | `#legal-doc`, `#legal-toc` | renders `privacy.s1`…`s20` and a contents list; contents links scroll in the page (`data-anchor`) instead of routing |
 | Next bands | `initNextBands()` | appended to each page in `PAGE_SEQUENCE` | big link to the next page; About links back to Home |
 | Contact form | `initContactForm()` | `#contact-form` | see [`CLAUDE.md`](../CLAUDE.md#contact-form-backend) |
+
+`reserveTallest(el, count, apply)` (part 1 of `main.js`) gives a widget whose autoplay changes its
+height a `min-height` equal to its tallest state. It measures the states on a hidden copy next to the
+widget, and measures again only after a language change, a width change or a web font load (at
+once when the widget is visible, else when its page opens). The widget's CSS packs its rows at the top (`align-content: start`).
 
 ### Feature showcase (Patients and Doctors)
 
