@@ -1,0 +1,37 @@
+/* Teal download / call-to-action card with store buttons and QR code (Home, Patients, Doctors). */
+
+.dl {
+  position: relative;
+  display: grid;
+  gap: 28px;
+  align-items: center;
+  padding: clamp(24px, 5vw, 64px);
+  overflow: hidden;
+  border-radius: var(--r);
+  background: var(--teal);
+  color: var(--on-teal);
+}
+
+@media (min-width: 900px) {
+  .dl {
+    grid-template-columns: 1fr auto;
+  }
+}
+
+.stores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.qr {
+  width: 170px;
+  padding: 12px;
+  border-radius: 18px;
+  background: var(--paper);
+}
+
+.qr img {
+  width: 100%;
+}

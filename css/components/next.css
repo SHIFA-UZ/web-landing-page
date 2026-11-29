@@ -1,0 +1,45 @@
+/* "Next page" band that main.js appends to the end of each main page. */
+
+.next {
+  display: block;
+  margin-top: var(--gap);
+  padding-block: clamp(40px, 9vh, 96px);
+  overflow: hidden;
+  border-radius: var(--r-stage) var(--r-stage) 0 0;
+  background: var(--teal);
+  color: var(--on-teal);
+  text-decoration: none;
+}
+
+.next small {
+  display: block;
+  font-size: var(--t-lede);
+  font-weight: 700;
+  opacity: .9;
+}
+
+.next b {
+  display: flex;
+  align-items: center;
+  gap: .3em;
+  font-size: var(--t-next);
+  font-weight: 800;
+  letter-spacing: -.04em;
+  line-height: 1;
+  transition: transform 600ms var(--ease-out);
+}
+
+.next svg {
+  flex: none;
+  width: .8em;
+  height: .8em;
+  transition: transform 600ms var(--ease-out);
+}
+
+/* the arrow sits inside the label, so it travels twice as far */
+@media (hover: hover) and (pointer: fine) {
+  .next:hover b,
+  .next:hover svg {
+    transform: translateX(24px);
+  }
+}

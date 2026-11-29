@@ -1,0 +1,110 @@
+/* Phone mock-up built by main.js (.phone > .frame > .scr > img), sized in container units, plus the teal disc behind it. */
+
+.phone {
+  position: relative;
+  flex: none;
+  width: min(280px, 64vw);
+  container-type: inline-size;
+}
+
+/* metal frame with side buttons */
+.frame {
+  position: relative;
+  display: block;
+  padding: 1.1cqw;
+  border-radius: 17.5cqw;
+  background: linear-gradient(145deg, var(--metal-light) 0%, var(--metal-mid) 18%, var(--metal-dark) 50%, var(--metal-mid) 82%, var(--metal-light) 100%);
+  box-shadow: var(--sh-float), inset 0 0 .5cqw var(--metal-sheen);
+  transition: transform 500ms var(--ease-out); /* main.js tilts it on pointer move */
+  will-change: transform;
+}
+
+.frame::before {
+  content: "";
+  position: absolute;
+  top: 24cqw;
+  left: -1cqw;
+  width: 1.2cqw;
+  height: 7cqw;
+  border-radius: 1cqw 0 0 1cqw;
+  background: var(--metal-button);
+  box-shadow: 0 12cqw 0 var(--metal-button), 0 26cqw 0 var(--metal-button);
+}
+
+.frame::after {
+  content: "";
+  position: absolute;
+  top: 40cqw;
+  right: -1cqw;
+  width: 1.2cqw;
+  height: 17cqw;
+  border-radius: 0 1cqw 1cqw 0;
+  background: var(--metal-button);
+}
+
+/* screen with dynamic island and status-bar clock */
+.scr {
+  position: relative;
+  display: block;
+  aspect-ratio: 786/1800;
+  overflow: hidden;
+  border: 2.7cqw solid var(--bezel);
+  border-radius: 16.4cqw;
+  background: var(--paper);
+}
+
+.phone.is-doc .scr {
+  aspect-ratio: 804/1839;
+}
+
+.scr::before {
+  content: "";
+  position: absolute;
+  top: 2.4cqw;
+  left: 50%;
+  z-index: 2;
+  width: 28cqw;
+  height: 8cqw;
+  translate: -50% 0;
+  border-radius: 5cqw;
+  background: var(--island);
+}
+
+.scr::after {
+  content: "9:41";
+  position: absolute;
+  top: 4.2cqw;
+  left: 8.5cqw;
+  z-index: 2;
+  color: var(--status-ink);
+  font: 700 4.3cqw/1 var(--font);
+}
+
+/* screenshots below the status bar; main.js cross-fades them with .on */
+.phone img {
+  position: absolute;
+  inset: 12cqw 0 0 0;
+  width: 100%;
+  height: calc(100% - 12cqw);
+  object-fit: cover;
+  object-position: top;
+  opacity: 0;
+  transform: scale(1.035);
+  transition: opacity 500ms ease, transform 900ms var(--ease-out);
+}
+
+.phone img.on {
+  opacity: 1;
+  transform: none;
+}
+
+.disc {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(440px, 88%);
+  aspect-ratio: 1;
+  translate: -50% -46%;
+  border-radius: 50%;
+  background: var(--teal);
+}

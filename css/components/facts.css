@@ -1,0 +1,48 @@
+/* Icon lists: the three-facts grid (Home, Future) and the north-star list (Future). */
+
+.facts {
+  display: grid;
+  gap: clamp(24px, 4vw, 48px);
+}
+
+@media (min-width: 900px) {
+  .facts {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.facts li {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.facts svg {
+  margin-bottom: 6px;
+  color: var(--teal);
+}
+
+.ns {
+  display: grid;
+  gap: 22px;
+  margin-top: 26px;
+}
+
+.ns li {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 14px;
+  align-items: start;
+  font-size: var(--t-lede);
+  line-height: 1.4;
+}
+
+.ns i {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--tint);
+  color: var(--teal-text);
+}
