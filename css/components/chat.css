@@ -2,6 +2,7 @@
 
 .chat {
   display: grid;
+  align-content: start; /* main.js reserves the longest example's height; the rows stay packed at the top */
   gap: 12px;
   padding: clamp(16px, 2.2vw, 26px);
   border-radius: var(--r);

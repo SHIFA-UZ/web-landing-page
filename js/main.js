@@ -458,7 +458,32 @@
       }, 9000);
     };
 
-    on('shifa:langchange', () => play(false));
+    // The examples differ in length. The box keeps the height of the longest one (measured on a
+    // hidden copy), so the typing and the next example grow the bubble inside the box instead of
+    // moving everything below it. Again after fonts load and when the width changes.
+    const reserve = () => {
+      if (reduceMotion || !box.offsetParent) return;
+      const probe = box.cloneNode(true);
+      [probe, ...$$('[id]', probe)].forEach(el => el.removeAttribute('id'));
+      probe.setAttribute('aria-hidden', 'true');
+      probe.style.cssText = `position:absolute;visibility:hidden;min-height:0;width:${box.offsetWidth}px`;
+      box.after(probe);
+      const [q, a] = $$('.bub', probe);
+      let tallest = 0;
+      for (let k = 1; k <= 3; k++) {
+        q.textContent = t(`ai.widget.msg${k}.user`);
+        a.innerHTML = t(`ai.widget.msg${k}.ai`);
+        tallest = Math.max(tallest, probe.offsetHeight);
+      }
+      probe.remove();
+      box.style.minHeight = tallest + 'px';
+    };
+    const fit = () => { reserve(); document.fonts?.ready.then(reserve); };
+    let width = innerWidth;
+    addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; fit(); } });
+    on('shifa:pagechange', e => { if (e.detail.page === 'home') fit(); });
+
+    on('shifa:langchange', () => { play(false); fit(); });
     if (reduceMotion || !('IntersectionObserver' in window)) return;
     const io = new IntersectionObserver(entries => {
       if (!entries.some(e => e.isIntersecting)) return;
