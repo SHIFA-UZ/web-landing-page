@@ -1,5 +1,6 @@
-/* Entry stylesheet linked from index.html: imports the partials in cascade order (tokens, base, components, motion last). */
+/* Entry stylesheet linked from index.html: imports the partials in cascade order (fonts, tokens, base, components, motion last). */
 
+@import url("base/fonts.css");
 @import url("base/tokens.css");
 @import url("base/base.css");
 
