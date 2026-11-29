@@ -26,8 +26,10 @@ changing the router, the i18n pipeline, the CSS structure or the motion system. 
 1. `<link rel="preload">` for `assets/fonts/manrope-v23-latin.woff2` (self-hosted Manrope, see
    [CSS structure](#css-structure)).
 2. `<link rel="preload">` for `assets/images/screens/p-home.webp` (the first hero screen).
-3. `js/theme-init.js` (classic, blocking, about 0.5 KB): adds `.js` to `<html>` and sets
-   `data-theme` from `?theme=` or `localStorage['shifa-theme']` before first paint.
+3. `js/theme-init.js` (classic, blocking, about 1 KB): adds `.js` to `<html>` and sets
+   `data-theme` from `?theme=` or `localStorage['shifa-theme']` before first paint, cleans the
+   query string, and on a first visit without `?lang=` or a saved language starts the
+   `api.country.is` lookup (`window.shifaCountry`), so it runs while CSS and scripts load.
 4. `css/site.css` (imports every partial, see [CSS structure](#css-structure)).
 5. Umami (`async`, cookieless, always on).
 6. `defer`: `js/firebase-config.js`, `js/analytics.js`, `js/translations.js` (English), `js/main.js`.
@@ -126,10 +128,13 @@ Details for editors are in [`I18N.md`](I18N.md).
 - **Default language order** (`initLanguage()`):
   1. `?lang=en|de|ru|uz` (QA hook, not saved);
   2. `localStorage['shifa-lang']`;
-  3. otherwise English is rendered at once, then `detectCountryLang()` asks `https://api.country.is`
-     (3 s timeout): DE, AT, CH → `de`; UZ → `ru`; anything else → `en`. The result is saved, unless
-     the visitor picked a language in the meantime. On failure nothing is saved, so the next visit
-     tries again.
+  3. otherwise the country lookup that `theme-init.js` started (`https://api.country.is`, 3 s
+     timeout) decides, through `detectCountryLang()`: DE, AT, CH → `de`; UZ → `ru`; anything else →
+     `en`. The first page waits up to `FIRST_LANG_WAIT_MS` (1 s) for the answer and that language's
+     table, so it renders in the visitor's language from the start; if that takes longer, English is
+     rendered and the detected language replaces it when it arrives (as before). The result is
+     saved, unless the visitor picked a language in the meantime. On failure nothing is saved and
+     English stays, so the next visit tries again.
   A click on `button[data-lang]` saves the choice and sends `language_change`.
 - **Lookup:** `t(key)` returns the current language, then English, then the key itself. `has(key)`
   tells whether a key exists (used for optional bullets and privacy fields). `flat(key)` replaces
@@ -331,7 +336,7 @@ What loads when:
 | First request | `index.html` (all pages, about 35 KB), the Manrope latin file (25 KB, preloaded; latin-ext 15 KB, cyrillic 14 KB and cyrillic-ext 3 KB only when text needs them), `site.css` + 25 partials (about 55 KB uncompressed), `theme-init.js`, `firebase-config.js`, `analytics.js` (13 KB), `translations.js` (English, 41 KB), `main.js` (40 KB), Umami script, and the home hero's first screen (preloaded) |
 | When a page opens | the images of that page only. Every `<img>` inside a page has `loading="lazy"` (in `index.html` and in `screenImg()`), so hidden pages (`display: none`) fetch nothing; on `shifa:pagechange`, `initPageImages()` switches every image of the opened page to eager, so a showcase has all six screenshots before the visitor switches tabs (checked under a 2 Mbit/s throttle: all complete within 3 s, no blank screen). The home hero's first screen is always eager |
 | On demand | `js/lang/de.js` (44 KB), `ru.js` (65 KB) or `uz.js` (45 KB) when that language is used |
-| First visit without a saved or `?lang` language | one `fetch` to `api.country.is` |
+| First visit without a saved or `?lang` language | one `fetch` to `api.country.is`, started by `theme-init.js` in the `<head>` |
 | After opt-in only | Firebase SDK 13.2.0 from `www.gstatic.com`, then `gtag.js` and GA hits |
 
 - `.htaccess` enables gzip for HTML, CSS, JS, JSON, SVG and XML, and sets `Expires` for PNG, SVG,

@@ -3,6 +3,10 @@
 //    ?theme=light|dark (QA hook, not saved) wins over the saved choice in shifa-theme.
 // 2. Drops every query parameter the site does not know from the address bar, so a link such as
 //    /?email=someone@example.com never reaches an analytics service through the page URL.
+// 3. First visit without ?lang= or a saved language: starts the country lookup (api.country.is) now,
+//    while CSS and scripts still load. main.js waits briefly for it, so the first page renders in
+//    the visitor's language instead of switching after the hero has played.
+//    window.shifaCountry resolves to the upper-case country code, or '' on failure or after 3 s.
 (function () {
   var root = document.documentElement;
   root.classList.add('js');
@@ -32,5 +36,16 @@
     try {
       history.replaceState(history.state, '', location.pathname + search + location.hash);
     } catch (e) {}
+  }
+
+  var saved = null;
+  try {
+    saved = localStorage.getItem('shifa-lang');
+  } catch (e) {}
+  if (!clean.has('lang') && !ALLOWED.lang.test(saved || '') && window.fetch) {
+    window.shifaCountry = fetch('https://api.country.is', { signal: window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(3000) : undefined })
+      .then(function (res) { return res.json(); })
+      .then(function (data) { return String(data.country || '').toUpperCase(); })
+      .catch(function () { return ''; });
   }
 })();

@@ -131,19 +131,20 @@
   }
 
   // Same mapping as the old site: DACH -> German, Uzbekistan -> Russian, everything else English.
-  // Resolves null when the lookup fails, so the next visit tries again.
+  // theme-init.js started the lookup (window.shifaCountry). Resolves null when it failed, so the
+  // next visit tries again.
   async function detectCountryLang() {
-    try {
-      const res = await fetch('https://api.country.is', { signal: AbortSignal.timeout?.(3000) });
-      const country = String((await res.json()).country || '').toUpperCase();
-      return ['DE', 'AT', 'CH'].includes(country) ? 'de' : country === 'UZ' ? 'ru' : 'en';
-    } catch (_) {
-      return null;
-    }
+    const country = await (window.shifaCountry || '');
+    if (!country) return null;
+    return ['DE', 'AT', 'CH'].includes(country) ? 'de' : country === 'UZ' ? 'ru' : 'en';
   }
 
+  // How long the first page may wait for the country lookup and its language table. Later answers
+  // still switch the language, as before.
+  const FIRST_LANG_WAIT_MS = 1000;
+
   // Default language: ?lang= -> saved choice -> country lookup -> English.
-  function initLanguage() {
+  async function initLanguage() {
     on('click', e => {
       const button = e.target.closest('button[data-lang]');
       if (!button) return;
@@ -154,9 +155,18 @@
     const initial = [query.get('lang'), store.get('shifa-lang')].find(code => LANGS.includes(code));
     if (initial) return setLanguage(initial);
 
-    applyLang('en');
+    // First visit: render the first page in the detected language when the lookup and its table
+    // arrive in time; otherwise English now and the detected language when it arrives.
     const ticket = langRequest;
-    detectCountryLang().then(code => {
+    const detected = detectCountryLang();
+    const early = await Promise.race([
+      detected.then(code => code && loadLang(code).then(ok => ok && code)),
+      new Promise(resolve => setTimeout(resolve, FIRST_LANG_WAIT_MS)),
+    ]);
+    if (ticket !== langRequest) return; // the visitor already picked a language
+    if (early) { store.set('shifa-lang', early); applyLang(early); return; }
+    applyLang('en');
+    detected.then(code => {
       if (code && ticket === langRequest) setLanguage(code, { save: true });
     });
   }
