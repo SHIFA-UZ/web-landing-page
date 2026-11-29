@@ -227,34 +227,52 @@ named `firebase-js-sdk-policy`; this matters only if the CSP ever adds `trusted-
 
 ## Legal items to settle before launch
 
-1. **Lawyer review** of the policy and banner text above (all four languages, the German version is
-   the one a Berlin regulator would read).
-2. **Role of Google:** GA4 is offered under the Google Ads Data Processing Terms (Google as
-   processor) for most features; confirm which terms the company accepts in the GA4 account and
-   that the policy wording ("processes it on our behalf") matches.
-3. **Third-country transfer:** the policy relies on the EU–US Data Privacy Framework (Google LLC is
-   certified) plus SCCs. Confirm the wording and whether a transfer impact assessment is wanted.
-4. **Retention:** policy says 2 months of event data and 13-month cookies. Set GA4 data retention to
-   2 months (Admin → Data retention) and keep `COOKIE_MAX_AGE` in `js/analytics.js` in step.
-5. **Uzbekistan:** the company is registered in Uzbekistan. The Law on Personal Data (ZRU-547) and
-   its localisation rule (Art. 27-1, data of citizens of Uzbekistan processed on servers in
-   Uzbekistan) may apply to visitors from Uzbekistan. GA4 data is stored by Google outside
-   Uzbekistan. Get a view on whether opt-in analytics data is affected.
-6. **Controller identity:** `privacy.s1.items` names only the Andijan address. With a Berlin office
-   the lawyer should decide whether the Berlin entity/address (and an EU representative under
-   Art. 27 GDPR, if the Uzbek company is the controller) must be named.
-7. **TTDSG → TDDDG:** the current policy cites the TTDSG; it was renamed TDDDG in May 2024. The
-   draft uses TDDDG; other sections that still say TTDSG should be updated too.
-8. **Records and DPIA:** add Firebase/GA4 to the record of processing activities (Art. 30 GDPR);
-   decide whether a short DPIA note is needed (normally not for opt-in web analytics).
-9. **Banner design:** equal-weight "Allow analytics" and "Decline" buttons, no pre-ticked choice,
-   "Cookie settings" reachable on every page; consent must be as easy to withdraw as to give.
-10. **DNT/GPC handling:** confirm the choice to treat these signals as a decline (documented above).
-11. **Consent proof:** we store only `granted`/`denied` in the visitor's browser and keep no server
-    log of consents. Confirm this is acceptable (common for analytics-only banners) or add a policy
-    version to the stored value so a policy change can trigger a new prompt.
-12. **Hosting claim:** the policy says hosting and email are in the EU; confirm for the current
-    cPanel host.
+Status as checked on 2026-11-29. The policy and banner text in `docs/analytics-i18n-proposal.json`
+is merged into the translation tables but is still a **draft for the company's lawyer**.
+
+**Already reflected in the text**
+
+- **TDDDG.** The German telemedia privacy act was renamed from TTDSG to TDDDG on 14 May 2024; § 25
+  (consent for storing or reading information on the device) is unchanged. All policy sections now
+  cite the TDDDG.
+- **Transfer to the USA.** The policy relies on the EU–US Data Privacy Framework (adequacy decision,
+  Art. 45 GDPR) plus Google's Standard Contractual Clauses. The General Court upheld the framework
+  on 3 September 2025 (Latombe v Commission, T-553/23). An appeal is pending at the Court of Justice
+  (C-703/25 P) with no hearing date announced. **If the framework is annulled, section 6 must be
+  rewritten the same day** (SCCs alone, or switch analytics off). The banner also says plainly that
+  Google may process the data outside the visitor's country, including in the USA, so the opt-in
+  covers the transfer.
+- **Uzbekistan.** The Law "On Personal Data" (ZRU-547) was amended by Law ZRU-1125 of 26 March 2026:
+  mandatory storage in Uzbekistan now applies only to biometric data, genetic data and data of
+  telecom subscribers. Other personal data may be transferred abroad to a country on the Cabinet's
+  adequacy list (49 countries, resolution of 29 July 2026) or with the person's consent. This site
+  processes none of the localised categories, and analytics runs only on consent, which the policy
+  now states for visitors from Uzbekistan. The summary above comes from law-firm and news reports,
+  not from the Lex.uz text: have counsel confirm it, and whether the USA is on the adequacy list.
+- **Controller.** Sections 1 and 13 now name the legal entity (SHIFA TELEMEDICINE TECHNOLOGIES), the
+  registered address in Andijan and the Berlin office as a contact address.
+- **Retention.** Policy: event data 2 months, cookies 13 months. The Google Analytics property must
+  be set to 2 months (Admin → Data collection and modification → Data retention); GA4 offers only 2
+  or 14 months on standard properties. `COOKIE_MAX_AGE` in `js/analytics.js` is 395 days.
+- **Old banner choices.** A stored `accepted` from the old banner is not treated as consent; those
+  visitors are asked again.
+
+**Still open, for the lawyer**
+
+1. Review of the wording in all four languages; the German version is the one a Berlin regulator
+   would read.
+2. **EU representative.** If the Uzbek company is the controller and has no establishment in the EU
+   in the legal sense, Art. 27 GDPR requires a named EU representative. The text lists the Berlin
+   office as a contact address only; it does not call it a representative or an establishment.
+3. **Role of Google.** Confirm which Google data processing terms are accepted in the Analytics
+   account and that "processes it on our behalf" matches them.
+4. Add Firebase / Google Analytics to the record of processing activities (Art. 30 GDPR).
+5. Confirm treating Do Not Track / Global Privacy Control as a decline.
+6. Consent is stored only in the visitor's browser (`granted` / `denied`), with no server-side log.
+   Confirm this is acceptable, or add a policy version to the stored value so a policy change can
+   trigger a new prompt.
+7. Confirm that the current host keeps hosting and email in the EU, as section 6 says.
+8. Set `privacy.effective` to the real go-live date (the draft says 1 December 2026).
 
 ## References used
 
