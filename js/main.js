@@ -730,13 +730,17 @@
   const TITLE_KEYS = { ...NAV_LABEL_KEYS, privacy: 'footer.legal.privacy', 'delete-account': 'footer.legal.deletion' };
 
   // translate: flat (current language) for document.title, flatEnglish for analytics.
+  // A page without a title key gets the home title.
   function pageTitle(page, translate) {
-    return page === 'home' ? translate('meta.title.home') : `${translate(TITLE_KEYS[page])} – SHIFA`;
+    return page !== 'home' && Object.hasOwn(TITLE_KEYS, page) ? `${translate(TITLE_KEYS[page])} – SHIFA` : translate('meta.title.home');
   }
 
+  // Own properties only: '#constructor' or '#__proto__' must not match Object.prototype.
+  // Anything that does not end on a known page is null (the caller shows home).
   const resolveHash = hash => {
     const id = hash.replace(/^#/, '');
-    return PAGES.includes(id) ? { page: id } : LEGACY_HASHES[id] || null;
+    const route = PAGES.includes(id) ? { page: id } : Object.hasOwn(LEGACY_HASHES, id) ? LEGACY_HASHES[id] : null;
+    return route && PAGES.includes(route.page) ? route : null;
   };
 
   function initRouter() {
