@@ -8,3 +8,5 @@
 
 # Rate limiting data (server-generated)
 .rate_limits/
+# Developer docs are tracked
+!docs/**/*.md
