@@ -333,7 +333,7 @@
       const features = Array.from({ length: plan.features }, (_, i) => `<li>${CHECK_ICON}<span>${t(k('f' + (i + 1)))}</span></li>`).join('');
       return `<article class="ticket${plan.className || ''} in" data-r><div class="main"><h3>${name}</h3>${banner}<ul>${features}</ul></div>` +
         `<div class="stub"><p class="price">${plan.custom ? t(k('amount')) : price(plan.id)}</p>` +
-        `<a class="btn" href="#about" data-go="about" data-scroll="contact" data-track="get_started_${plan.id}">${t(k('cta'))}</a></div></article>`;
+        `<a class="btn" href="#contact" data-go="about" data-scroll="contact" data-track="get_started_${plan.id}">${t(k('cta'))}</a></div></article>`;
     };
     on('shifa:langchange', () => { el.innerHTML = PLANS.map(ticket).join(''); });
   }
@@ -775,19 +775,22 @@
       emit('shifa:pagechange', { page, previous });
     };
 
+    // A route's URL: the legacy hash that names this page and anchor (#contact, #download), so
+    // Back, reload and a new tab return to the block; otherwise '#<page>'. A bare hash keeps the
+    // path and query string (?lang=, ?theme=, ?debug_analytics=1).
+    const hashFor = (page, anchor) =>
+      '#' + ((anchor && Object.keys(LEGACY_HASHES).find(h => LEGACY_HASHES[h].page === page && LEGACY_HASHES[h].anchor === anchor)) || page);
+    let handledHash = null; // the hash the router last acted on
+
     const go = (page, anchor, { event, fromHistory = false } = {}) => {
-      if (page === current) {
-        // popstate and hashchange can both fire for one step: ignore the repeat.
-        if (!fromHistory || anchor) scrollToAnchor(anchor, !fromHistory);
-        return;
-      }
+      if (!fromHistory && hashFor(page, anchor) !== location.hash) try { history.pushState(null, '', hashFor(page, anchor)); } catch (_) {}
+      handledHash = location.hash;
+      if (page === current) { scrollToAnchor(anchor, !fromHistory); return; }
       const previous = current;
       current = page; // set now: the view transition runs show() later
       root.dataset.nav = PAGES.indexOf(page) < PAGES.indexOf(previous) ? 'back' : 'fwd';
       delete root.dataset.vt;
       if (event) { root.style.setProperty('--cx', event.clientX + 'px'); root.style.setProperty('--cy', event.clientY + 'px'); }
-      // A bare '#page' URL keeps the path and query string (?lang=, ?theme=, ?debug_analytics=1).
-      if (!fromHistory) try { history.pushState(null, '', '#' + page); } catch (_) {}
       const run = () => show(page, previous, anchor, true);
       if (document.startViewTransition && !reduceMotion) document.startViewTransition(run); else run();
     };
@@ -805,8 +808,11 @@
       focusHeading($('#p-' + current), false);
     });
     const fromLocation = () => {
-      const route = resolveHash(location.hash) || { page: 'home' };
-      go(route.page, route.anchor, { fromHistory: true });
+      // popstate and hashchange both fire for one history step: act once.
+      if (location.hash === handledHash) return;
+      const route = resolveHash(location.hash);
+      if (!route) try { history.replaceState(null, '', '#home'); } catch (_) {}
+      go(route ? route.page : 'home', route?.anchor, { fromHistory: true });
     };
     addEventListener('popstate', fromLocation);
     addEventListener('hashchange', fromLocation);
@@ -818,6 +824,7 @@
     if (!initial) try { history.replaceState(null, '', '#home'); } catch (_) {}
     const { page, anchor } = initial || { page: 'home' };
     current = page;
+    handledHash = location.hash;
     show(page, null, anchor, false);
   }
 
