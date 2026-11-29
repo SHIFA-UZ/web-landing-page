@@ -31,3 +31,4 @@ jobs:
             tests/**
             tools/**
             .rate_limits/**
+            .claude/**
