@@ -163,12 +163,21 @@
   /* ======================= 3. Features ======================= */
 
   function initTheme() {
+    // index.html has a light and a dark <meta name="theme-color"> chosen by the OS setting. A forced
+    // theme (saved, ?theme= or the toggle) gives both its canvas colour, so the forced one wins.
+    const syncThemeColor = () => {
+      if (!root.dataset.theme) return;
+      const canvas = getComputedStyle(root).getPropertyValue('--canvas').trim();
+      $$('meta[name=theme-color]').forEach(meta => { meta.content = canvas; });
+    };
+    syncThemeColor();
     const button = $('#theme-toggle');
     if (!button) return;
     button.addEventListener('click', () => {
       const current = root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
       const next = current === 'dark' ? 'light' : 'dark';
       root.dataset.theme = next;
+      syncThemeColor();
       store.set('shifa-theme', next);
       delete root.dataset.vt;
       track('theme_change', { theme: next });
