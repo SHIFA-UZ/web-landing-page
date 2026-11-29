@@ -55,6 +55,10 @@
     `<img src="assets/images/screens/${name}.webp" class="${visible ? 'on' : ''}" alt=""` +
     `${altKey ? ` data-i18n-alt="${altKey}"` : ''}${visible ? '' : ' aria-hidden="true"'}${eager ? '' : ' loading="lazy"'} decoding="async">`;
 
+  // Marks phone screenshots as loaded (.ld): phone.css keeps a screen hidden until then, so one that
+  // arrives late fades in instead of popping in. Capture phase: load events do not bubble.
+  document.addEventListener('load', e => { if (e.target.matches?.('.phone img')) e.target.classList.add('ld'); }, true);
+
   function showOnly(imgs, index) {
     imgs.forEach((img, i) => {
       img.classList.toggle('on', i === index);

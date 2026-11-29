@@ -98,6 +98,12 @@
   transform: none;
 }
 
+/* main.js adds .ld once the file has loaded: a screenshot that arrives late fades in with the same
+   500 ms instead of popping in over the blank screen */
+.js .phone img.on:not(.ld) {
+  opacity: 0;
+}
+
 .disc {
   position: absolute;
   top: 50%;
