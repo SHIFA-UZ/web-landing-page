@@ -1,146 +1,76 @@
-# SHIFA
+# SHIFA website
 
-> Digital healthcare platform connecting patients and doctors through secure video consultations, intelligent scheduling, and AI-powered clinical tools.
+The marketing site at [shifa.uz](https://shifa.uz) for Shifa, a healthcare platform in Uzbekistan
+with a patient app and a doctor app. Pages: Home, Patients, Doctors, Future (the Shifa Twin roadmap),
+Pricing, About (team, offices, careers, contact form), Privacy and Delete account. Four languages
+(en, de, ru, uz), light and dark themes.
 
-[![Deploy to cPanel](https://github.com/SheroziyCODE/web-landing-page/actions/workflows/deploy.yml/badge.svg)](https://github.com/SheroziyCODE/web-landing-page/actions/workflows/deploy.yml)
+Vanilla HTML, CSS and JavaScript. No framework, no build step, no package manager. The only server
+code is `send-mail.php` (contact form).
 
-## Getting Started
+## Files
+
+```
+index.html               every page, as <section class="page" id="p-<id>">
+404.html                 standalone not-found page
+delete-account.html      short link to /#delete-account (Google Play "Delete account URL")
+send-mail.php            contact form endpoint (raw SMTP to the local Exim)
+.htaccess                security headers, CSP, fallback to index.html, caching
+css/site.css             entry stylesheet; imports the files below in order
+css/base/                tokens.css (colours, type, radii, motion), base.css (reset, layout, buttons)
+css/components/          one file per component (nav, hero, phone, showcase, tickets, consent, ...)
+css/motion.css           entrances, view transitions, scroll-driven effects, reduced motion
+js/theme-init.js         applies the saved theme before first paint
+js/main.js               router, i18n, all widgets, consent sheet
+js/analytics.js          consent-gated Google Analytics for Firebase (window.ShifaAnalytics)
+js/firebase-config.js    Firebase web config (public identifiers)
+js/translations.js       English strings (TRANSLATIONS.en)
+js/lang/{de,ru,uz}.js    other languages, loaded on demand
+assets/images/           screens/ (app screenshots), team/, clinics/, twin.webp, logo, QR
+tools/check-i18n.mjs     checks that all translation tables have the same keys
+tests/analytics.test.mjs tests for js/analytics.js
+docs/                    developer documentation (below)
+shifa_v7.html            legacy reference, not deployed
+```
+
+## Run locally
 
 ```bash
-# Serve locally
 python3 -m http.server 8000
 ```
 
-Open [http://localhost:8000](http://localhost:8000). No install, no build step required.
+Open <http://localhost:8000>. The contact form needs PHP and the server's mail setup, so it shows
+its error message locally. QA parameters: `?lang=en|de|ru|uz`, `?theme=light|dark`,
+`?debug_analytics=1` (for example `http://localhost:8000/?lang=de&theme=dark#pricing`).
 
-## Tech Stack
+## Check
 
-| Layer | Technology |
-|-------|-----------|
-| Markup | HTML5 (semantic, accessible) |
-| Styling | CSS3 — custom properties, grid, flexbox, glassmorphism |
-| Logic | Vanilla JavaScript (ES6+) |
-| Maps | [Leaflet.js 1.9.4](https://leafletjs.com/) (CDN) |
-| Fonts | [Manrope](https://fonts.google.com/specimen/Manrope) (Google Fonts) |
-| Backend | PHP (`send-mail.php` — contact form) |
-| CI/CD | GitHub Actions → FTP deploy to cPanel |
-
-No frameworks. No bundler. No package manager.
-
-## Project Structure
-
-```
-├── index.html                  Main SPA — all pages in one file
-├── css/
-│   ├── styles.css              Layout, nav, responsive rules
-│   └── components/
-│       ├── index.css            Imports tokens & buttons
-│       ├── _tokens.css          Design tokens (colors, spacing, type, motion)
-│       └── _buttons.css         Button component system
-├── js/
-│   ├── main.js                 Routing, i18n, map, countdown, animations
-│   └── translations.js         i18n dictionaries (EN, DE, UZ, RU)
-├── assets/images/              Visual assets (PNG)
-├── send-mail.php               Contact form endpoint
-└── .github/workflows/
-    └── deploy.yml              CI/CD pipeline
+```bash
+node tools/check-i18n.mjs
+node tests/analytics.test.mjs
 ```
 
-## Architecture
+Then check the change in a browser: both themes, more than one language, a phone-width window, and
+with reduced motion on.
 
-### SPA Routing
+## Deploy
 
-Pages (Product, Features, Pricing, Contact, Privacy) live as `<section data-page="...">` elements in `index.html`. Navigation toggles visibility and dispatches `shifa:pagechange` custom events. No hash or history API — purely DOM-driven.
+Every push to `main` runs `.github/workflows/deploy.yml`, which uploads the repository to cPanel over
+FTP (secrets `FTP_HOST`, `FTP_USERNAME`, `FTP_PASSWORD`, `FTP_SERVER_DIR`). `docs/`, `tests/`,
+`tools/`, the Markdown files and `shifa_v7.html` are not uploaded. Changes reach `main` through pull
+requests. After a deploy, run the smoke test in
+[`docs/LAUNCH-CHECKLIST.md`](docs/LAUNCH-CHECKLIST.md#smoke-test-after-deploy).
 
-### Internationalization (i18n)
+## Documentation
 
-Four languages: English, German, Uzbek, Russian.
-
-```html
-<!-- Text content -->
-<h1 data-i18n="hero.heading"></h1>
-
-<!-- Attributes -->
-<input data-i18n-placeholder="contact.form.email">
-```
-
-Language persists in `localStorage` (`shifa-lang` key). To add a language:
-
-1. Add a language object to `js/translations.js`
-2. Add a language switcher button in the nav and mobile drawer in `index.html`
-
-### Design Tokens
-
-All visual values are centralized in `css/components/_tokens.css`:
-
-| Token | Value | Purpose |
-|-------|-------|---------|
-| `--color-primary` | `#00BBB0` | Brand teal |
-| `--color-destructive` | `#DC2F2F` | Errors, destructive actions |
-| `--color-text` | `#0D1117` | Body text |
-| `--space-1` … `--space-16` | 4px – 64px | Spacing scale (4px base) |
-| `--radius-btn` / `--radius-card` / `--radius-pill` | 8px / 14px / 50px | Border radii |
-| `--ease-expo` / `--ease-smooth` | cubic-bezier | Motion curves |
-| `--nav-height` | 68px | Fixed nav offset |
-
-### JavaScript Patterns
-
-- **Event delegation** — listeners on `document`, not individual elements
-- **Custom events** — `shifa:pagechange`, `shifa:tabchange` for cross-component communication
-- **IntersectionObserver** — scroll reveal animations, nav shadow toggle
-- **Lazy initialization** — Leaflet map waits for CDN load before rendering
-
-### Contact Form
-
-`send-mail.php` accepts POST with `name`, `email`, `message` fields and sends to `contact@shifa.uz`.
-
-**Email transport**: Uses raw SMTP via `fsockopen` to `localhost:25` (the server's Exim MTA). PHP's `mail()` function is disabled on the production host — do not attempt to use it. The script speaks SMTP protocol directly: EHLO → MAIL FROM → RCPT TO → DATA → QUIT.
-
-**Security layers**:
-
-- **CSRF protection** — Origin/Referer validation
-- **Rate limiting** — 5 requests per IP per hour (file-based, SHA-256 hashed), admin bypass for `sheroziy@shifa.uz`
-- **Bot detection** — Honeypot field + submission timing check (< 3s = bot)
-- **Input validation** — Length limits (100/254/5000), email format, field allowlist
-- **Header injection prevention** — Newline/tab stripping on name and email
-- **Payload size cap** — 10KB max before parsing
-- **Form stuffing rejection** — Only whitelisted POST fields accepted
-- **CSP** — `form-action 'self'` restricts where form data can be sent
-- **SRI** — Subresource Integrity hashes on all CDN assets (Leaflet)
-
-## Deployment
-
-### Automatic (CI/CD)
-
-Pushes to `main` trigger FTP deployment via GitHub Actions. Required repository secrets:
-
-| Secret | Description |
-|--------|-------------|
-| `FTP_HOST` | FTP server hostname |
-| `FTP_USERNAME` | FTP account username |
-| `FTP_PASSWORD` | FTP account password |
-| `FTP_SERVER_DIR` | Remote directory path |
-
-### Manual Alternatives
-
-| Provider | Setup |
-|----------|-------|
-| GitHub Pages | Enable Pages in repo settings, set source to `main` |
-| Netlify / Vercel | Connect repo — no build command needed |
-| S3 + CloudFront | Upload files to bucket, configure distribution |
-| Any web server | Serve the root directory as static files |
-
-The contact form requires a PHP-capable host (e.g., cPanel shared hosting).
-
-## Browser Support
-
-Targets modern evergreen browsers (Chrome, Firefox, Safari, Edge). Key APIs used:
-
-- CSS Custom Properties
-- CSS Grid & Flexbox
-- `backdrop-filter` (glassmorphism effects)
-- `IntersectionObserver`
-- `localStorage`
+| Document | For |
+|---|---|
+| [`CLAUDE.md`](CLAUDE.md) | conventions, how-tos, security rules, git workflow, known issues |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | how routing, i18n, CSS, motion and the widgets work |
+| [`docs/DESIGN.md`](docs/DESIGN.md) | design decisions, tokens, components, motion and copy rules |
+| [`docs/I18N.md`](docs/I18N.md) | editing translations |
+| [`docs/ANALYTICS.md`](docs/ANALYTICS.md) | consent, Firebase Analytics, events, legal status |
+| [`docs/LAUNCH-CHECKLIST.md`](docs/LAUNCH-CHECKLIST.md) | open items before launch, post-deploy smoke test |
 
 ## License
 
