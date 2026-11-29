@@ -23,7 +23,8 @@ changing the router, the i18n pipeline, the CSS structure or the motion system. 
 
 `index.html` `<head>`, in order:
 
-1. Google Fonts stylesheet (Manrope 400–800).
+1. `<link rel="preload">` for `assets/fonts/manrope-v23-latin.woff2` (self-hosted Manrope, see
+   [CSS structure](#css-structure)).
 2. `<link rel="preload">` for `assets/images/screens/p-home.webp` (the first hero screen).
 3. `js/theme-init.js` (classic, blocking, about 0.5 KB): adds `.js` to `<html>` and sets
    `data-theme` from `?theme=` or `localStorage['shifa-theme']` before first paint.
@@ -69,25 +70,34 @@ Features never call each other; they react to these events.
   | `#contact` | about | `#contact` |
   | `#download` | home | `#download` |
 
+  Lookups use own properties only (`Object.hasOwn`), and a route must end on a page in `PAGES`, so
+  `#constructor` or `#__proto__` count as unknown hashes.
   `#delete-account` is registered as the Google Play "Delete account URL" and must keep working.
   `delete-account.html` is a meta-refresh short link to `/#delete-account`.
 - **Links:** a click on any `[data-go]` (or `a[data-page]`, used by links inside translation
   strings) is handled by one delegated listener. `data-scroll="<id>"` names an element to scroll to
   after the page is shown. Clicks with Cmd, Ctrl, Shift or Alt are not intercepted, so the real
-  `href="#page"` opens in a new tab.
-- **History:** a click calls `history.pushState(null, '', '#page')`, which keeps the path and the
-  query string (`?lang=`, `?theme=`, `?debug_analytics=1`). `popstate` and `hashchange` both call
-  `fromLocation()`; when both fire for one step the second is ignored because the page is already
-  current. The anchor from `data-scroll` is not written to the URL.
+  `href` opens in a new tab: `#page`, or for a block the legacy hash that names it (`#contact`,
+  `#download`).
+- **History:** a click pushes `hashFor(page, anchor)`: the legacy hash whose page and anchor match
+  (`#contact` for About + `contact`, `#download` for Home + `download`), otherwise `#page`. A bare
+  hash keeps the path and the query string (`?lang=`, `?theme=`, `?debug_analytics=1`). So Back,
+  Forward, reload and a new tab return to the block, while `aria-current`, the title and
+  `page_view` still use the page id (`about`, `home`). Nothing is pushed when the hash would not
+  change. `popstate` and `hashchange` both call `fromLocation()`; the router remembers the hash it
+  last handled and ignores the second event of a step. Back or Forward between two hashes of one
+  page (for example `#download` → `#home`) scrolls to the anchor or the top.
 - **First load:** `history.scrollRestoration = 'manual'`. An empty or unknown hash is replaced with
-  `#home` (`replaceState`); a legacy hash stays in the address bar. The first page is shown without
+  `#home` (`replaceState`), on first load and on a later `hashchange`; a legacy hash stays in the
+  address bar. The first page is shown without
   a view transition and without moving focus.
 - **Clicking the current page:** no page change; it scrolls to the anchor, or to the top.
 - **`show()`** toggles `.is-active`, sets `aria-current="page"` on the matching `.links a`, jumps to
   the anchor or the top, centres the active pill when the nav row scrolls sideways (narrow screens),
   sets `document.title`, moves focus, and emits `shifa:pagechange`.
 - **Titles:** `pageTitle()` returns `meta.title.home` for home and `"<label> – SHIFA"` for the other
-  pages, from `TITLE_KEYS` (`NAV_LABEL_KEYS` plus `privacy` and `delete-account`). Analytics gets
+  pages, from `TITLE_KEYS` (`NAV_LABEL_KEYS` plus `privacy` and `delete-account`); a page without a
+  title key gets the home title. Analytics gets
   the English title (`flatEnglish`), the tab gets the current language (`flat`).
 - **Focus:** after navigation focus goes to the first `h1`/`h2` of the anchor target or the page
   (`focusHeading`, with `preventScroll`). Page `h1`s carry `tabindex="-1"`; the skip link
@@ -147,6 +157,7 @@ Details for editors are in [`I18N.md`](I18N.md).
 
 | File | Contents |
 |---|---|
+| `base/fonts.css` | `@font-face` for self-hosted Manrope (variable 400–800): four WOFF2 subsets in `assets/fonts/` (latin, latin-ext, cyrillic, cyrillic-ext) with Google Fonts' `unicode-range`s, `font-display: swap`; `404.html` links it by absolute URL |
 | `base/tokens.css` | all custom properties: colours (light, then dark), type scale, radii, shadows, easings, `--gap` |
 | `base/base.css` | reset, headings, `.lede`, `.soft`, `.tag`, `.link`, `.wrap`, `.page`, `.blk`, `.sheet`, `.head`, `.two`, `.stack`, `.cta`, `.btn` and variants, `.skip`, `.noscript`, `.linkish` |
 | `components/nav.css` | sticky glass nav, `.brand`, `.mark`, `.links`, `.lang`, `.theme` |
@@ -188,7 +199,9 @@ the browser fetches `site.css`, then all partials in parallel.
   The two dark blocks in `tokens.css` must stay identical. The sun/moon icon in `nav.css` follows
   the same two selectors.
 - `initTheme()` toggles between the resolved theme and its opposite, saves `shifa-theme`, and sends
-  `theme_change`. The `<meta name="theme-color">` tags follow the OS setting only.
+  `theme_change`. The two `<meta name="theme-color">` tags (light and dark, by `media`) follow the
+  OS setting; when a theme is forced (toggle, saved choice or `?theme=`), `initTheme()` sets both to
+  the forced theme's `--canvas`.
 - `--paper*` tokens are always light; they paint panels that stay light in dark mode (white
   buttons on teal, QR code, phone screen, the twin panel and teaser).
 
@@ -311,16 +324,16 @@ What loads when:
 
 | When | What |
 |---|---|
-| First request | `index.html` (all pages, about 35 KB), Google Fonts CSS and font files, `site.css` + 24 partials (about 55 KB uncompressed), `theme-init.js`, `firebase-config.js`, `analytics.js` (11 KB), `translations.js` (English, 40 KB), `main.js` (38 KB), Umami script |
-| Start-up (JS) | all 14 screenshots (`assets/images/screens/*.webp`, about 1 MB): the hero phone and both showcases are built at once and their `<img>` have no `loading="lazy"`; non-lazy `<img>` in hidden pages (founder photos, the twin figure on Future, QR code) also download |
-| Lazy | clinic logos and the Home twin teaser (`loading="lazy"`) |
-| On demand | `js/lang/de.js` (44 KB), `ru.js` (64 KB) or `uz.js` (45 KB) when that language is used |
+| First request | `index.html` (all pages, about 35 KB), the Manrope latin file (25 KB, preloaded; latin-ext 15 KB, cyrillic 14 KB and cyrillic-ext 3 KB only when text needs them), `site.css` + 25 partials (about 55 KB uncompressed), `theme-init.js`, `firebase-config.js`, `analytics.js` (13 KB), `translations.js` (English, 41 KB), `main.js` (40 KB), Umami script, and the home hero's first screen (preloaded) |
+| When a page opens | the images of that page only. Every `<img>` inside a page has `loading="lazy"` (in `index.html` and in `screenImg()`), so hidden pages (`display: none`) fetch nothing; on `shifa:pagechange`, `initPageImages()` switches every image of the opened page to eager, so a showcase has all six screenshots before the visitor switches tabs (checked under a 2 Mbit/s throttle: all complete within 3 s, no blank screen). The home hero's first screen is always eager |
+| On demand | `js/lang/de.js` (44 KB), `ru.js` (65 KB) or `uz.js` (45 KB) when that language is used |
 | First visit without a saved or `?lang` language | one `fetch` to `api.country.is` |
 | After opt-in only | Firebase SDK 13.2.0 from `www.gstatic.com`, then `gtag.js` and GA hits |
 
 - `.htaccess` enables gzip for HTML, CSS, JS, JSON, SVG and XML, and sets `Expires` for PNG, SVG,
-  ICO (1 month), CSS and JS (1 week) and HTML (0). WebP and font files get no `Expires` rule.
-- File names are not fingerprinted; after a deploy, browsers may use cached CSS and JS for up to a
-  week.
+  ICO, WebP (1 month), WOFF2 (1 year), CSS and JS (1 week) and HTML (0). It declares the WebP and
+  WOFF2 types for Apache builds that lack them.
+- File names are not fingerprinted, except the fonts (`manrope-v23-…`: a new font version gets a
+  new name); after a deploy, browsers may use cached CSS and JS for up to a week.
 - Timers (phone cycle, chat, hotspots, cycle) keep running for the life of the tab but skip work
   while their page is hidden (`offsetParent` check).

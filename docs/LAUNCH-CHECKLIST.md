@@ -12,11 +12,13 @@ test to run after every deploy. Tick an item only when its "done" condition hold
   answered.
 - [ ] **Real effective date of the policy.** `privacy.effective` says 1 December 2026 as a
   placeholder. Done: the go-live date is set in all four tables.
-- [ ] **Third parties contacted before consent.** Found while writing these docs: on a first visit
-  without a saved language the site sends the visitor's IP to `api.country.is` (language guess), and
-  every visit loads Manrope from Google Fonts. The Privacy Policy mentions neither. Done: the lawyer
-  has decided whether to describe them in the policy, ask first, or remove them, and the text or code
-  is changed accordingly.
+- [ ] **Language lookup through `api.country.is` (draft text).** On a first visit without a saved
+  language the browser sends the visitor's IP address to `api.country.is` to pick the default
+  language. The policy now describes it as section 2.6 (legitimate interest, Art. 6(1)(f) GDPR) and
+  lists country.is in sections 4 and 6, in all four languages. Where country.is runs is not
+  published, so section 6's "we do not transfer personal data outside the EEA" may not hold for it.
+  Done: the lawyer has approved the text (or chosen to ask first or drop the lookup) and settled the
+  transfer question.
 
 ## Product
 
@@ -36,6 +38,12 @@ test to run after every deploy. Tick an item only when its "done" condition hold
 
 ## Engineering
 
+- [ ] **Switch off Enhanced measurement in the Analytics stream** (required). Some enhanced
+  measurement events read the raw URL themselves (page views on history changes, site search), and
+  the history page views also duplicate the manual `page_view`. GA4 → Admin → Data collection and
+  modification → Data streams → the site's web stream → Enhanced measurement → off (details in
+  [`ANALYTICS.md`](ANALYTICS.md#urls-sent-to-google)). Done: the switch is off and DebugView shows
+  only the events in the catalogue.
 - [ ] **Restrict the Firebase API key** (`js/firebase-config.js`) to the referrers
   `https://shifa.uz/*` and `https://www.shifa.uz/*` in Google Cloud console → APIs & Services →
   Credentials. Done: a request from another origin is rejected and the site still reports to
@@ -59,24 +67,8 @@ test to run after every deploy. Tick an item only when its "done" condition hold
 - [ ] **`send-mail.php` leftovers** (pre-existing): `$allowed_origins` contains
   `http://localhost:8000`, and a hard-coded address skips the rate limit and resets it for that IP
   (`$rate_exempt`). Done: the owner has decided, and both are removed or kept on purpose.
-- [ ] **Subresource Integrity.** Not possible for the Google Fonts CSS (Google serves different CSS
-  per browser); missing for the Umami script, which is unversioned. Done: a decision is recorded (for
-  example self-host Manrope, accept the gap, or pin Umami), and `CLAUDE.md` is updated.
-
-Found in the code while writing these docs (details in the report to the owner):
-
-- [ ] **CSP leftovers.** `.htaccess` still allows `https://unpkg.com` (script, style and connect) and
-  the map tile hosts `*.tile.openstreetmap.org` and `*.basemaps.cartocdn.com`, all from the old
-  Leaflet map. `unpkg.com` in `script-src` lets any npm package run as a script. Done: the sources are
-  removed and the console shows no CSP violations on any page.
-- [ ] **`.claude/settings.local.json` is tracked and deployed** (not in the `deploy.yml` exclude
-  list; `.htaccess` answers 403 for it). Done: excluded from the deploy or removed from the repo.
-- [ ] **Consent sheet text size:** `css/components/consent.css` uses `var(--t-small)`, which is not
-  defined (the token is `--t-sm`). Done: fixed and checked in both themes.
-- [ ] **Error text in dark mode:** `--error` (`#c42828`) on the dark `--canvas` is 3.3:1. Done: a
-  dark value with at least 4.5:1 is added to both dark blocks in `tokens.css`.
-- [ ] **First-load weight:** all 14 screenshots (about 1 MB) and the founder photos download on the
-  first visit to any page. Done: decided whether to load them lazily.
+- [ ] **Subresource Integrity.** Missing for the Umami script, which is unversioned. Done: a decision
+  is recorded (accept the gap or pin Umami), and `CLAUDE.md` is updated.
 
 ## Content
 
@@ -105,7 +97,9 @@ Use a private window (empty storage) and open DevTools (Console, Network, Applic
    - Legacy hashes: `#product` shows Home, `#features` shows Patients, `#contact` shows About
      scrolled to the contact form, `#download` shows Home scrolled to the download card.
    - `https://shifa.uz/delete-account.html` ends on `/#delete-account`.
-   - `#nothing` is replaced with `#home`.
+   - `#nothing` and `#constructor` are replaced with `#home`.
+   - "Download" in the nav pushes `#download`, "Get Started" on Pricing pushes `#contact`; reload,
+     Back and Forward return to that block.
    - Click through the nav and the "next page" bands; Back and Forward walk the history; Cmd/Ctrl+click
      opens a new tab.
 2. **Language.** Switch EN, DE, UZ, RU: all text changes, `js/lang/<code>.js` loads once per
@@ -116,12 +110,14 @@ Use a private window (empty storage) and open DevTools (Console, Network, Applic
 4. **Consent.**
    - First visit: the sheet appears after about half a second. Before any choice, Network shows no
      requests to `www.gstatic.com/firebasejs`, `www.googletagmanager.com` or `google-analytics.com`.
-     Umami (`cloud.umami.is`) loads regardless.
+     Umami (`cloud.umami.is`, events to `gateway.umami.is`) loads regardless. No request goes to
+     `fonts.googleapis.com` or `fonts.gstatic.com`; Manrope comes from `/assets/fonts/`.
    - Decline: the sheet closes, `localStorage['shifa-cookies']` is `denied`, still no Google requests,
      no `_ga` cookies.
    - Footer "Cookie settings" → Allow analytics: `firebase-app.js`, `firebase-analytics.js` (13.2.0),
      `gtag/js`, `webConfig`, `installations` and `g/collect` requests with `gcs=G101` appear;
-     `_ga` cookies are set.
+     `_ga` cookies are set. Open the site with a query string (`/?x=test#home`) before allowing:
+     the `g/collect` requests carry `dl=https://shifa.uz/#home` without `?x=test`.
    - "Cookie settings" → Decline: `_ga` cookies are gone and no further `g/collect` requests.
    - With `?debug_analytics=1` the console logs `[analytics]` lines and events appear in Firebase
      DebugView.

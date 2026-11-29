@@ -37,10 +37,10 @@ Never write a colour in a component file; add or reuse a token.
 | `--line` | `#e8e8e8` | `#313636` | borders, inactive ring track |
 | `--tint` | `#e5f8f7` | `#0f302d` | selected states, `.tag` background, icon circles |
 | `--glass`, `--glass-rim` | white 92 %, white | `#1b1d1d` 93 %, white 12 % | floating nav pill |
-| `--well` | black 7 % | same | language switch and theme button background |
+| `--well` | black 7 % | white 8 % | language switch and theme button background |
 | `--bub` | black 5 % | white 8 % | user chat bubble |
 | `--teal-25`, `--white-25`, `--white-15` | translucent | same | assistant bubble, disc behind the home phone, ghost hover on teal |
-| `--error` | `#c42828` | same | form error message, invalid field border, failed submit button |
+| `--error` | `#c42828` | `#ff7a73` | form error message, invalid field border, failed submit button (its text is `--surface`: white in light, dark in dark) |
 | `--paper`, `--paper-ink`, `--paper-ink2`, `--paper-muted`, `--paper-canvas`, `--paper-tint` | light values | same | panels that stay light in both themes: white buttons on teal, QR, phone screen, twin panel and teaser |
 | `--prop-label`, `--prop-status` | light teal tints | same | text on the dark proposal card |
 | `--metal-*`, `--bezel`, `--island`, `--status-ink` | | same | phone frame only |
@@ -53,7 +53,7 @@ When you add a theme colour, add it to the light block and to **both** dark bloc
 
 ## Type
 
-One family: Manrope (Google Fonts, weights 400–800), fallback `system-ui`. Body is weight 500,
+One family: Manrope (variable, weights 400–800), self-hosted from `assets/fonts/` (`css/base/fonts.css`, licence in `assets/fonts/OFL.txt`), fallback `system-ui`. Manrope has no glyphs for the Uzbek `ʻ` / `ʼ` (U+02BB, U+02BC), so those two characters render in the fallback font. Body is weight 500,
 `--t-body` (17 px), line height 1.55. Headings are weight 800 with negative tracking and
 `text-wrap: balance`; German headings get `hyphens: auto`.
 
@@ -206,7 +206,8 @@ What the code does, and what new work must keep:
 - Visible focus: 3 px `--teal-text` outline on `:focus-visible`.
 - Reduced motion is honoured everywhere (see [Motion](#motion)).
 - Body text contrast is above 4.5:1 in both themes (for example `--ink2` on `--surface` 8.6:1 light,
-  9.0:1 dark).
+  9.0:1 dark). Error text: `--error` 5.1:1 on the light canvas, 7.4:1 / 6.7:1 on the dark canvas
+  and surface.
 
 ## Accepted gap: white on teal
 

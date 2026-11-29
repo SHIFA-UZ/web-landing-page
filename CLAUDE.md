@@ -8,9 +8,9 @@ once; the linked documents go deeper.
 The marketing site for Shifa (shifa.uz), a healthcare platform in Uzbekistan with a patient app
 (Shifa Bemor) and a doctor app (Shifa Doc). Vanilla HTML, CSS and JavaScript with no build step, no
 framework and no package manager. Apache on cPanel serves it; the only server code is
-`send-mail.php` for the contact form. External services: Google Fonts (Manrope), Umami (cookieless
-analytics, always on), Google Analytics for Firebase (only after opt-in), `api.country.is` (default
-language guess).
+`send-mail.php` for the contact form. External services: Umami (cookieless analytics, always on),
+Google Analytics for Firebase (only after opt-in), `api.country.is` (default language guess). The
+Manrope font is self-hosted (`assets/fonts/`).
 
 | Document | Covers |
 |---|---|
@@ -41,7 +41,9 @@ and with reduced motion on.
 - **Pages and router.** `index.html` holds every page as `<section class="page" id="p-<id>">`; one is
   `.is-active`. `initRouter()` in `js/main.js` maps `#<id>` to a page (`PAGES`), keeps the old site's
   hashes working (`LEGACY_HASHES`: `#product`, `#features`, `#contact`, `#download`), pushes history,
-  sets the title, moves focus to the page heading and runs a view transition.
+  sets the title, moves focus to the page heading and runs a view transition. A link to a block
+  inside a page pushes the legacy hash for it (`#contact`, `#download`), so Back and reload return
+  to the block. Hash lookups use own properties only and fall back to home.
   `#delete-account` is registered with Google Play; never rename it.
 - **i18n.** `js/translations.js` holds English (`TRANSLATIONS.en`); `js/lang/{de,ru,uz}.js` are
   loaded on demand. Default: `?lang=` → saved `shifa-lang` → country lookup → English. Elements are
@@ -81,6 +83,10 @@ and with reduced motion on.
   checks `reduceMotion` first.
 - localStorage keys start with `shifa-`: `shifa-lang`, `shifa-theme`, `shifa-cookies`. Wrap any new
   storage access in `try` (use `store`).
+- Every `<img>` inside a page gets `loading="lazy"` (and `width` / `height`), whether in
+  `index.html` or rendered by `main.js`: hidden pages then fetch nothing, and `initPageImages()`
+  switches all images of a page to eager when it opens. Only the home hero's first screen is eager
+  (and preloaded).
 - Strings go into the DOM with `innerHTML` only when they come from the translation tables or from
   constants in code. Anything else uses `textContent`.
 
@@ -93,7 +99,7 @@ and with reduced motion on.
 | `data-i18n-ph`, `data-i18n-aria`, `data-i18n-alt` | translated `placeholder`, `aria-label`, `alt` |
 | `data-lang="xx"` | language button (in `.lang`) |
 | `data-go="<page>"` | link to a page; always also give a real `href="#<page>"` |
-| `data-scroll="<id>"` | with `data-go`: scroll to this element after the page opens |
+| `data-scroll="<id>"` | with `data-go`: scroll to this element after the page opens; the `href` is then the legacy hash for that block (`href="#contact" data-go="about" data-scroll="contact"`, `href="#download" data-go="home" data-scroll="download"`), which is also what the router pushes |
 | `data-page="<page>"` | same as `data-go`, for links inside translation strings |
 | `data-track="<id>"` | sends `cta_click` with `cta=<id>` and the current `page_id` |
 | `data-r` (`""`, `l`, `r`, `s`) | entrance animation when the block scrolls in (rise, from left, from right, scale) |
@@ -109,7 +115,7 @@ On `<html>`: `.js` (set by `theme-init.js`), `data-theme`, `data-vt="inpage"` (b
 
 ### CSS
 
-- `css/site.css` imports `base/tokens.css`, `base/base.css`, one file per component in
+- `css/site.css` imports `base/fonts.css` (self-hosted Manrope), `base/tokens.css`, `base/base.css`, one file per component in
   `components/`, and `motion.css` last. Each file opens with a one-line comment saying what it
   styles. A new component gets its own file and an `@import` line in `site.css` before `motion.css`.
 - Tokens only: no raw colours, font sizes or radii in component files. New theme colours go into the
@@ -132,7 +138,7 @@ On `<html>`: `.js` (set by `theme-init.js`), `data-theme`, `data-vt="inpage"` (b
    page header used by the other pages: `.hero.sub` with the `.wm` watermark and
    `<h1 tabindex="-1" data-i18n-lines="<key>">`. Put content in `.blk` blocks.
 2. In `js/main.js`, add `<id>` to `PAGES`, and a title key to `NAV_LABEL_KEYS` (pages in the nav) or
-   `TITLE_KEYS`. A page without a title key throws in `pageTitle()`.
+   `TITLE_KEYS`. A page without a title key gets the home title.
 3. For a nav page: add `<a href="#<id>" data-go="<id>" data-i18n="…">` to `<nav class="links">` and to the
    footer list; add `<id>` to `PAGE_SEQUENCE` if it should get, and be the target of, a "next page"
    band.
@@ -208,14 +214,15 @@ These protections are critical. Do not remove, bypass or weaken them without the
   Do not delete or simplify it.
 - **CSP** (`Content-Security-Policy` in `.htaccess`): `default-src 'self'`; scripts from `'self'`,
   Umami (`cloud.umami.is`) and the Firebase/GA hosts (`www.gstatic.com/firebasejs/`,
-  `www.googletagmanager.com`); styles from `'self'`, Google Fonts and `'unsafe-inline'` (inline
-  `style` attributes in `index.html` and `main.js`); fonts from `fonts.gstatic.com`; `connect-src`
-  for Umami, `api.country.is` and the Firebase/GA endpoints; `form-action 'self'`;
+  `www.googletagmanager.com`); styles from `'self'` and `'unsafe-inline'` (inline `style`
+  attributes in `index.html` and `main.js`); fonts from `'self'` only; images from `'self'` and the
+  GA pixel hosts; `connect-src` for Umami (`cloud.umami.is`, `api-gateway.umami.dev`,
+  `gateway.umami.is`, where the current script posts events), `api.country.is` and the Firebase/GA
+  endpoints; `form-action 'self'`;
   `frame-ancestors 'self'`. Each Firebase/GA source is explained in
   [`docs/ANALYTICS.md`](docs/ANALYTICS.md#content-security-policy). When you add an external
   resource, allow exactly that host (and path, if possible). Never add `'unsafe-eval'`,
-  `'unsafe-inline'` for scripts, or a wildcard `*`. The policy still contains sources from the old
-  Leaflet map that should be removed (see Known issues).
+  `'unsafe-inline'` for scripts, or a wildcard `*`.
 - **Rate limiting** (`send-mail.php`): file-based in `.rate_limits/`, 5 requests per IP per hour,
   counting all attempts, not just successful ones. Do not raise the limit above 10 without approval.
 - **Honeypot and timing check:** silent bot rejection. Keep the hidden `company_url` field (class
@@ -244,8 +251,7 @@ These protections are critical. Do not remove, bypass or weaken them without the
   - if what is collected changes, the Privacy Policy text (`privacy.*`) changes in the same change.
 - **Translation strings are trusted HTML.** Never route user input, URL parameters or server data
   into them or into `innerHTML`.
-- **SRI:** not present. Google Fonts CSS cannot carry an integrity hash (it differs per browser);
-  Umami's script is unversioned; the Firebase SDK is loaded with `import()`, which takes no
+- **SRI:** not present. Umami's script is unversioned; the Firebase SDK is loaded with `import()`, which takes no
   integrity attribute, so it is pinned to `13.2.0` and the CSP allows only `/firebasejs/`. The CSP is
   the mitigation. Regenerate any hash you add whenever a CDN version changes.
 - **Firebase config** (`js/firebase-config.js`) holds public identifiers, not secrets; the API key
@@ -256,7 +262,8 @@ These protections are critical. Do not remove, bypass or weaken them without the
 `.github/workflows/deploy.yml` FTP-deploys the repository to cPanel on every push to `main`
 (`SamKirkland/FTP-Deploy-Action`). Secrets: `FTP_HOST`, `FTP_USERNAME`, `FTP_PASSWORD`,
 `FTP_SERVER_DIR`. Excluded from upload: `**/.git*` (covers `.github/` and `.gitignore`),
-`CLAUDE.md`, `README.md`, `shifa_v7.html`, `docs/**`, `tests/**`, `tools/**`, `.rate_limits/**`.
+`CLAUDE.md`, `README.md`, `shifa_v7.html`, `docs/**`, `tests/**`, `tools/**`, `.rate_limits/**`,
+`.claude/**`.
 After a deploy, run the smoke test in [`docs/LAUNCH-CHECKLIST.md`](docs/LAUNCH-CHECKLIST.md#smoke-test-after-deploy).
 
 ## Git workflow
@@ -286,23 +293,17 @@ After a deploy, run the smoke test in [`docs/LAUNCH-CHECKLIST.md`](docs/LAUNCH-C
 
 Verified in the code, not yet fixed:
 
-- **CSP leftovers from the old map:** `https://unpkg.com` (script, style, connect),
-  `*.tile.openstreetmap.org` and `*.basemaps.cartocdn.com` (img). Nothing uses them; `unpkg.com` in
-  `script-src` weakens the policy.
-- **`.claude/settings.local.json`** is tracked and not excluded from the FTP deploy.
-- **Undefined token:** `css/components/consent.css` uses `var(--t-small)` (the token is `--t-sm`), so
-  the consent text and link inherit the body size.
-- **Dark-mode gaps:** `--error` has no dark value (3.3:1 on the dark canvas); `--well` has no dark
-  value. The `--error` comment in `tokens.css` says "set inline by main.js"; it is applied through
-  `.is-error` and `[aria-invalid]`.
+- **Uzbek apostrophes:** Manrope has no glyphs for `ʻ` (U+02BB) and `ʼ` (U+02BC), so they render in
+  the fallback font.
+- **Umami gets the full URL:** the Umami script sends the page URL with its query string; a link
+  carrying personal data in the query (`?email=…`) would reach Umami. `data-exclude-search="true"`
+  on the script tag would strip it.
 - **Dead code:** `data-nav` (set by `go()`, read by no CSS); the hover lift on `.quote` and `.ticket`
   never applies because the entrance rule `.js [data-r].in { transform: none }` wins (noted in
   their CSS); `<span class="dl-accent">` in `download.heading` has no styles; 23 unused translation
   keys (listed in [`docs/I18N.md`](docs/I18N.md#unused-keys)).
-- **First-load weight:** all 14 screenshots (about 1 MB) and the founder photos download on the first
-  visit to any page; see [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#performance-notes).
-- **Caching:** no `Expires` rule for WebP or fonts; file names are not fingerprinted, so CSS and JS
-  can be stale for up to a week after a deploy.
+- **Caching:** file names are not fingerprinted (except the fonts), so CSS and JS can be stale for
+  up to a week after a deploy.
 - **404 handling:** the `.htaccess` fallback redirects every unknown non-PHP path to `/index.html`
   (302), so `404.html` is only reached for missing `.php` URLs. `404.html` still uses the old
   palette.
@@ -312,8 +313,6 @@ Verified in the code, not yet fixed:
 - **Social preview** uses the 430 × 430 logo, not a 1200 × 630 image.
 - **Inline `style` attributes** in `index.html` (14) and in `main.js` templates, which keep
   `'unsafe-inline'` in `style-src`.
-- **`pageTitle()` throws** for a page that has no entry in `TITLE_KEYS`.
-- **Theme toggle** does not update `<meta name="theme-color">`.
 - **Timers** (`setInterval` in the hero phone, chat, twin, cycle) are never cleared; they skip work
   while their page is hidden.
 - **Checks are thin:** `tools/check-i18n.mjs` compares key sets only; there are no browser tests.

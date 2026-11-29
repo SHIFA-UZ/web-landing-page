@@ -27,7 +27,8 @@ Then the browser loads the Firebase SDK from `www.gstatic.com`, which loads `gta
 `www.googletagmanager.com` and sends events to `*.google-analytics.com`. Google receives a
 pseudonymous browser ID (`_ga` cookie, Firebase installation ID), the events below, and what GA4
 always collects: page URL and title, referrer, browser, device, OS, screen size, language,
-approximate location derived from the IP (GA4 does not store the IP), and timestamps.
+approximate location derived from the IP (GA4 does not store the IP), and timestamps. The page URL
+and referrer are sanitised first (see [URLs sent to Google](#urls-sent-to-google)).
 
 Settings applied in code (`js/analytics.js`):
 
@@ -38,7 +39,42 @@ Settings applied in code (`js/analytics.js`):
   granted, ads denied) and `npa=1` (no ad personalisation).
 - `allow_google_signals: false`, `allow_ad_personalization_signals: false`.
 - `send_page_view: false`: routing is hash-based, so `page_view` is sent manually.
+- `page_location` and `page_referrer`: sanitised values instead of the raw URL and referrer (next
+  section).
 - `cookie_expires: 34128000` (395 days, about 13 months) instead of GA's default of 2 years.
+
+## URLs sent to Google
+
+By default GA4 reads `location.href` (including any query string, which can carry an email address
+from a link such as `/?email=alice@example.com#contact`) and `document.referrer` (another site's
+full URL). The SDK never gets either:
+
+- `js/analytics.js` passes `page_location` = origin + path + `#<page id>` (no query string; the page
+  id comes from the last `page_view` and must match `^[a-z][a-z0-9-]{0,39}$`, otherwise the
+  fragment is left out) and `page_referrer` = the referrer's origin only (empty when there is none)
+  in the config of `initializeAnalytics()`. Config parameters apply to every event sent to that
+  measurement ID and take precedence over the defaults and over `set`
+  (<https://developers.google.com/tag-platform/gtagjs/reference>), so they cover the hits gtag sends
+  by itself (for example `user_engagement`). With `send_page_view: false` the config sends no page
+  view of its own.
+- Every `page_view` carries the same kind of `page_location` for its page (`#contact` reports
+  `page_id=about` and `…/#about`). A `page_location` passed by a caller is stripped.
+- Verified in Chrome with a dummy config in a scratch copy, after opening
+  `/index.html?email=alice@example.com#download` from a URL that also carried an address: the hits
+  had `dl=http://localhost:…/index.html#home` and `dr=http://localhost:…` (origin only); no request
+  to a Google host contained the address. Covered by `tests/analytics.test.mjs`.
+
+**Required stream setting: Enhanced measurement off.** Enhanced measurement cannot be switched off
+from the JS config, and some of its events read the URL themselves: page views on browser history
+changes (they fire on every `pushState` of the router, even with `send_page_view: false`, and
+duplicate the manual `page_view`), and site search (reads the `q`, `s`, `search`, `query`,
+`keyword` query parameters). Scrolls, outbound clicks, form interactions, video engagement and file
+downloads add nothing this site needs. In GA4: Admin → Data collection and modification → Data
+streams → the site's web stream (Firebase web app "Shifa Landing") → Enhanced measurement: switch it **off** (the master
+switch). If the owner wants to keep some of it, at least these must be off (gear icon): "Page
+views" → Show advanced settings → "Page changes based on browser history events", and "Site
+search". Sources: <https://support.google.com/analytics/answer/9216061>,
+<https://developers.google.com/analytics/devguides/collection/ga4/page-view>.
 
 ## Consent flow and stored values
 
@@ -67,6 +103,11 @@ The decision lives in `localStorage['shifa-cookies']` (the key the old banner al
   deleted (a database the SDK still holds open goes away when the page closes). Verified in Chrome:
   cookies gone, no further requests to Google.
 - **Opt-in again on the same page:** consent update `granted` + `setAnalyticsCollectionEnabled(true)`.
+- **Decline while the SDK is loading:** the loader re-checks the decision after each `await` (the
+  module imports, `isSupported()`) and stops before `initializeApp()` / `initializeAnalytics()`,
+  which make the first requests to Google (config, installation ID, `gtag.js`). Only the two module
+  files from `www.gstatic.com` may already have been fetched. A later opt-in on the same page loads
+  again.
 
 ## Public interface (`window.ShifaAnalytics`)
 
@@ -138,6 +179,8 @@ Custom parameters show up in GA4 reports only after they are registered as **cus
 3. Restrict the API key to HTTP referrers `https://shifa.uz/*` and `https://www.shifa.uz/*`
    (Google Cloud console → APIs & Services → Credentials).
 4. In GA4 (Admin), before launch:
+   - Data collection and modification → Data streams → the web stream → **Enhanced measurement
+     off** (required, see [URLs sent to Google](#urls-sent-to-google)).
    - Data collection and modification → **Data retention**: check the current value. The property
      is shared with the mobile and doctor apps, so changing it affects their data too. The Privacy
      Policy says "at most 14 months", which holds for either option.
@@ -162,6 +205,8 @@ Custom parameters show up in GA4 reports only after they are registered as **cus
 4. Decline via "Cookie settings": the `_ga*` cookies disappear (DevTools → Application → Cookies)
    and no further `g/collect` requests are made.
 5. Without consent, or with an empty config: zero requests to Google hosts.
+6. In the `g/collect` requests, `dl` is `https://shifa.uz/#<page>` (no `?…`) and `dr` is an origin
+   or empty, also when the page was opened with a query string.
 
 ## Content-Security-Policy
 
@@ -221,8 +266,8 @@ The text lives in `js/translations.js` (English) and `js/lang/de.js`, `ru.js`, `
   `cookie.settings` (footer link "Cookie settings").
 - Policy keys that become untrue once Firebase ships: `privacy.effective`, `privacy.s2.body` (2.1 and
   2.2 unchanged; 2.3 analytics rewritten, new 2.4 Google Analytics for Firebase, local storage moves
-  to 2.5), `privacy.s3.items`, `privacy.s4.items`, `privacy.s5.body`, `privacy.s6.items`,
-  `privacy.s6.outro`, `privacy.s8.items`.
+  to 2.5; 2.6 describes the `api.country.is` language lookup), `privacy.s3.items`,
+  `privacy.s4.items`, `privacy.s5.body`, `privacy.s6.items`, `privacy.s6.outro`, `privacy.s8.items`.
 - `privacy.s5.body` contains `<p>`/`<ul>` blocks; `initLegal()` in `main.js` inserts a body with block
   tags as is, so it renders correctly. `privacy.s6.outro` stays inline text.
 - `privacy.effective` says "December 1, 2026" as a placeholder: set it to the real go-live date in
@@ -269,6 +314,10 @@ Status as checked on 2026-11-29. The policy and banner text in the translation t
 
 1. Review of the wording in all four languages; the German version is the one a Berlin regulator
    would read.
+   - Including the new section 2.6 (default language through `api.country.is`, legitimate
+     interest), its entries in sections 4 and 6, and whether section 6's "we do not transfer
+     personal data outside the EEA" still holds: where country.is runs is not published (its site
+     says only that it does not log requests).
 2. **EU representative.** If the Uzbek company is the controller and has no establishment in the EU
    in the legal sense, Art. 27 GDPR requires a named EU representative. The text lists the Berlin
    office as a contact address only; it does not call it a representative or an establishment.

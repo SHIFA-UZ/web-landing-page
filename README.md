@@ -17,7 +17,8 @@ delete-account.html      short link to /#delete-account (Google Play "Delete acc
 send-mail.php            contact form endpoint (raw SMTP to the local Exim)
 .htaccess                security headers, CSP, fallback to index.html, caching
 css/site.css             entry stylesheet; imports the files below in order
-css/base/                tokens.css (colours, type, radii, motion), base.css (reset, layout, buttons)
+css/base/                fonts.css (self-hosted Manrope), tokens.css (colours, type, radii, motion),
+                         base.css (reset, layout, buttons)
 css/components/          one file per component (nav, hero, phone, showcase, tickets, consent, ...)
 css/motion.css           entrances, view transitions, scroll-driven effects, reduced motion
 js/theme-init.js         applies the saved theme before first paint
@@ -27,6 +28,7 @@ js/firebase-config.js    Firebase web config (public identifiers)
 js/translations.js       English strings (TRANSLATIONS.en)
 js/lang/{de,ru,uz}.js    other languages, loaded on demand
 assets/images/           screens/ (app screenshots), team/, clinics/, twin.webp, logo, QR
+assets/fonts/            Manrope WOFF2 subsets (latin, latin-ext, cyrillic, cyrillic-ext), OFL.txt
 tools/check-i18n.mjs     checks that all translation tables have the same keys
 tests/analytics.test.mjs tests for js/analytics.js
 docs/                    developer documentation (below)
@@ -57,7 +59,7 @@ with reduced motion on.
 
 Every push to `main` runs `.github/workflows/deploy.yml`, which uploads the repository to cPanel over
 FTP (secrets `FTP_HOST`, `FTP_USERNAME`, `FTP_PASSWORD`, `FTP_SERVER_DIR`). `docs/`, `tests/`,
-`tools/`, the Markdown files and `shifa_v7.html` are not uploaded. Changes reach `main` through pull
+`tools/`, `.claude/`, the Markdown files and `shifa_v7.html` are not uploaded. Changes reach `main` through pull
 requests. After a deploy, run the smoke test in
 [`docs/LAUNCH-CHECKLIST.md`](docs/LAUNCH-CHECKLIST.md#smoke-test-after-deploy).
 
