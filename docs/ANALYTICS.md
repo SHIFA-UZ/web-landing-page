@@ -137,8 +137,9 @@ Custom parameters show up in GA4 reports only after they are registered as **cus
 3. Restrict the API key to HTTP referrers `https://shifa.uz/*` and `https://www.shifa.uz/*`
    (Google Cloud console → APIs & Services → Credentials).
 4. In GA4 (Admin), before launch:
-   - Data collection and modification → **Data retention** → event data **2 months** (must match the
-     Privacy Policy; if you pick 14 months, change the policy text).
+   - Data collection and modification → **Data retention**: check the current value. The property
+     is shared with the mobile and doctor apps, so changing it affects their data too. The Privacy
+     Policy says "at most 14 months", which holds for either option.
    - Data collection → **Google signals off**; ads personalisation off for all regions.
    - Data collection → granular location and device data: consider turning it off for EU regions.
    - Account settings → **Data sharing settings**: turn all off (Google products & services,
@@ -251,9 +252,14 @@ is merged into the translation tables but is still a **draft for the company's l
   not from the Lex.uz text: have counsel confirm it, and whether the USA is on the adequacy list.
 - **Controller.** Sections 1 and 13 now name the legal entity (SHIFA TELEMEDICINE TECHNOLOGIES), the
   registered address in Andijan and the Berlin office as a contact address.
-- **Retention.** Policy: event data 2 months, cookies 13 months. The Google Analytics property must
-  be set to 2 months (Admin → Data collection and modification → Data retention); GA4 offers only 2
-  or 14 months on standard properties. `COOKIE_MAX_AGE` in `js/analytics.js` is 395 days.
+- **Retention.** The landing page's stream lives in the same Google Analytics property
+  (`shifa-doctor-staging`, ID 521221038) as the patient and doctor apps, and the retention setting is
+  property-wide: GA4 offers 2 or 14 months on standard properties. The policy therefore says "at
+  most 14 months", which is true for either setting. The current setting could not be read on
+  2026-11-29 (Google asked the account owner to sign in again). Setting it to 2 months would also
+  shorten event-level data for the apps, so it is a product decision, not part of this change. If
+  the property is set to 2 months, the policy may be tightened to say so. Cookies: 13 months
+  (`COOKIE_MAX_AGE` in `js/analytics.js`, 395 days).
 - **Old banner choices.** A stored `accepted` from the old banner is not treated as consent; those
   visitors are asked again.
 
