@@ -7,7 +7,6 @@
   --teal: #00bbb0;
   --teal-70: #007a72; /* button hover; teal text on white panels */
   --on-teal: #fff; /* text and icons on teal */
-  --error: #c42828; /* set inline by main.js on the contact form message */
 
   /* theme colours (light values; dark values below) */
   --canvas: #f2f3f2; /* page background */
@@ -21,6 +20,7 @@
   --glass-rim: #fff;
   --well: #00000012; /* language switch and theme button on the glass nav */
   --bub: #0000000d; /* user chat bubble */
+  --error: #c42828; /* form error text, invalid field border, failed submit button (.is-error, [aria-invalid]) */
 
   /* translucent fills, the same in both themes */
   --teal-25: #00bbb040; /* assistant chat bubble */
@@ -102,6 +102,8 @@
     --glass: #1b1d1dee;
     --glass-rim: #ffffff1f;
     --bub: #ffffff14;
+    --well: #ffffff14;
+    --error: #ff7a73;
     --sh-card: 0 0 14px #00000066;
     --sh-float: 0 6px 24px #00000080;
   }
@@ -119,6 +121,8 @@
   --glass: #1b1d1dee;
   --glass-rim: #ffffff1f;
   --bub: #ffffff14;
+  --well: #ffffff14;
+  --error: #ff7a73;
   --sh-card: 0 0 14px #00000066;
   --sh-float: 0 6px 24px #00000080;
 }
