@@ -153,6 +153,12 @@ h1, h2, h3 {
   display: block;
 }
 
+/* until main.js shows the first page, the rest (nav with empty links, footer at the top) stays
+   hidden: otherwise it flashes and then jumps when the page and its text arrive */
+.js body:not(:has(.page.is-active)) {
+  visibility: hidden;
+}
+
 /* page blocks: each holds one .sheet (or .dl / .tickets) */
 .blk {
   padding-top: var(--gap);

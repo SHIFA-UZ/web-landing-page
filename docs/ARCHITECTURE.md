@@ -44,6 +44,10 @@ changing the router, the i18n pipeline, the CSS structure or the motion system. 
 
 So the first `shifa:langchange` always fires before the first `shifa:pagechange`.
 
+Until step 5 shows a page, `base.css` keeps `<body>` at `visibility: hidden`
+(`.js body:not(:has(.page.is-active))`): the visitor sees the empty canvas in the right theme, not a
+nav with empty links and the footer at the top that jump once the page arrives.
+
 ## Events
 
 Dispatched on `document` by `emit()` in `main.js`:
