@@ -50,9 +50,10 @@
   const CHECK_ICON = '<svg width="20" height="20"><use href="#check"/></svg>';
 
   // App screenshot inside a phone frame. Only the visible one is exposed to screen readers.
-  const screenImg = (name, visible, altKey) =>
+  // Lazy unless `eager`: initPageImages() loads them when their page opens.
+  const screenImg = (name, visible, altKey, eager = false) =>
     `<img src="assets/images/screens/${name}.webp" class="${visible ? 'on' : ''}" alt=""` +
-    `${altKey ? ` data-i18n-alt="${altKey}"` : ''}${visible ? '' : ' aria-hidden="true"'} decoding="async">`;
+    `${altKey ? ` data-i18n-alt="${altKey}"` : ''}${visible ? '' : ' aria-hidden="true"'}${eager ? '' : ' loading="lazy"'} decoding="async">`;
 
   function showOnly(imgs, index) {
     imgs.forEach((img, i) => {
@@ -184,11 +185,13 @@
     });
   }
 
-  // Hero phone: cycles through real app screens.
+  // Hero phone: cycles through real app screens. The home hero's first screen is preloaded by
+  // index.html and stays eager.
   function initPhones() {
     $$('.phone[data-cycle]').forEach(phone => {
       const names = phone.dataset.cycle.split(',');
-      phone.innerHTML = `<span class="frame"><span class="scr">${names.map((n, i) => screenImg(n, i === 0, phone.dataset.altKey)).join('')}</span></span>`;
+      const eagerFirst = Boolean(phone.closest('#p-home .hero'));
+      phone.innerHTML = `<span class="frame"><span class="scr">${names.map((n, i) => screenImg(n, i === 0, phone.dataset.altKey, eagerFirst && i === 0)).join('')}</span></span>`;
       if (names.length < 2 || reduceMotion) return;
       const imgs = $$('img', phone);
       let index = 0;
@@ -641,6 +644,17 @@
     });
   }
 
+  /* ---------- images: hidden pages load theirs only when they open ---------- */
+
+  // Every <img> inside a page is rendered with loading="lazy", so the images of hidden pages
+  // (display: none) are not fetched. When a page opens, all of its images switch to eager and load
+  // at once: a showcase must have every screenshot before the visitor switches tabs.
+  function initPageImages() {
+    on('shifa:pagechange', e => {
+      $$('img[loading=lazy]', $('#p-' + e.detail.page)).forEach(img => { img.loading = 'eager'; });
+    });
+  }
+
   /* ---------- entrance animations: blocks get .in when they scroll into view ---------- */
 
   function initEntrances() {
@@ -855,6 +869,7 @@
     initContactForm();
     initNextBands();
     initTilt();
+    initPageImages();
     initEntrances();
     initConsent();
     initTracking(); // before the router, see initTracking
