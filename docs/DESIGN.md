@@ -153,6 +153,12 @@ Rules:
   who does not wait for it, and the visitor can pick a step or tab directly.
 - Autoplay yields to the visitor: the showcase stops after a pick, the cycle holds a picked step for
   12 s, timers skip work while their page is hidden.
+- Autoplay never moves the page: a widget whose states differ in height keeps the height of its
+  tallest state (the chat and the cycle through `reserveTallest()` in `main.js`, the showcase copy
+  by stacking every tab's copy in one grid cell). Late images fade in rather than pop in.
+- Nothing on the page may cost GPU work every frame without a visible effect (for example a
+  `backdrop-filter` inside an element with a `view-transition-name`, which makes it a backdrop root
+  and leaves the filter nothing to blur).
 - Do not animate layout properties (`width`, `height`, `top`, `margin`) or add new scroll listeners
   for effects that a scroll timeline can do.
 - Do not animate the legal pages' text, form fields, error messages or the consent choice buttons.
