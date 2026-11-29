@@ -48,7 +48,7 @@
   font-size: var(--t-md);
 }
 
-.doc span {
+.doc span:not(.av) {
   color: var(--ink2);
 }
 

@@ -293,3 +293,56 @@ h1, h2, h3 {
     transform: translateX(4px);
   }
 }
+
+/* Skip link: off screen until it receives keyboard focus. */
+.skip {
+  position: fixed;
+  left: max(12px, env(safe-area-inset-left, 0px));
+  top: -80px;
+  z-index: 100;
+  background: var(--teal);
+  color: var(--on-teal);
+  padding: 12px 20px;
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: top 160ms var(--ease-out);
+}
+
+.skip:focus {
+  top: 12px;
+}
+
+/* Headings that only receive focus from script after navigation. */
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
+/* Shown only when JavaScript is off. */
+.noscript {
+  max-width: 40em;
+  margin: 120px auto 0;
+  padding: 24px 20px;
+  font-weight: 600;
+}
+
+.noscript a {
+  color: var(--teal-text);
+}
+
+/* A button that reads as a text link (footer "Cookie settings"). */
+.linkish {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .linkish:hover {
+    color: var(--teal-text);
+  }
+}

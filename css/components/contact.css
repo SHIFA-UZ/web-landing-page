@@ -62,3 +62,32 @@ textarea {
   min-height: 1.5em;
   font-weight: 600;
 }
+
+/* Honeypot field: present for bots, off screen for people. */
+.hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+
+/* Form states set by js/main.js. */
+.form-msg.is-error {
+  color: var(--error);
+}
+
+input[aria-invalid=true],
+textarea[aria-invalid=true] {
+  border-color: var(--error);
+}
+
+.btn:disabled {
+  cursor: progress;
+  opacity: .85;
+}
+
+.btn.is-error {
+  background: var(--error);
+}
