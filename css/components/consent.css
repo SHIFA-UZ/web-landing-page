@@ -27,14 +27,14 @@
 }
 
 .consent p {
-  font-size: var(--t-small);
+  font-size: var(--t-sm);
   line-height: 1.5;
   color: var(--ink2);
 }
 
 .consent a {
   justify-self: start;
-  font-size: var(--t-small);
+  font-size: var(--t-sm);
   font-weight: 700;
   color: var(--teal-text);
 }
