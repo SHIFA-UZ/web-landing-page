@@ -1,0 +1,139 @@
+/* Privacy and Delete-account pages: sticky table of contents, long-form text (rendered by main.js), mail card. */
+
+.legal-grid {
+  display: grid;
+  gap: 32px;
+  align-items: start;
+}
+
+@media (min-width: 1000px) {
+  .legal-grid {
+    grid-template-columns: 280px 1fr;
+    gap: 40px;
+  }
+}
+
+.toc {
+  display: none;
+}
+
+@media (min-width: 1000px) {
+  .toc {
+    position: sticky;
+    top: 112px;
+    display: grid;
+    gap: 2px;
+    max-height: calc(100vh - 140px);
+    overflow: auto;
+    font-size: var(--t-sm);
+    font-weight: 600;
+  }
+}
+
+.toc a {
+  padding: 8px 12px;
+  border-radius: var(--r-sm);
+  color: var(--ink2);
+  text-decoration: none;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.toc a.on {
+  background: var(--tint);
+  color: var(--teal-text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .toc a:hover {
+    color: var(--teal-text);
+  }
+}
+
+/* ---------- long-form text ---------- */
+.ldoc {
+  display: grid;
+  gap: 18px;
+  max-width: 760px;
+  font-size: var(--t-body);
+  line-height: 1.65;
+}
+
+.ldoc section {
+  display: grid;
+  gap: 12px;
+  padding-top: 26px;
+  scroll-margin-top: 112px;
+}
+
+.ldoc h2 {
+  font-size: var(--t-h3);
+  letter-spacing: -.02em;
+  line-height: 1.2;
+}
+
+.ldoc h3 {
+  margin-top: 8px;
+  font-size: var(--t-lg);
+  letter-spacing: 0;
+}
+
+.ldoc ul {
+  display: grid;
+  gap: 8px;
+  padding-left: 1.3em;
+  list-style: disc;
+}
+
+.ldoc li::marker {
+  color: var(--teal);
+}
+
+.ldoc a,
+.del a:not(.btn) {
+  color: var(--teal-text);
+  font-weight: 700;
+}
+
+.ldoc strong {
+  font-weight: 800;
+}
+
+/* ---------- delete account ---------- */
+.del {
+  display: grid;
+  gap: 28px;
+}
+
+@media (min-width: 900px) {
+  .del {
+    grid-template-columns: 7fr 5fr;
+    gap: 48px;
+    align-items: start;
+  }
+}
+
+.del .ldoc {
+  gap: 14px;
+}
+
+.mailcard {
+  display: grid;
+  gap: 10px;
+  padding: clamp(22px, 3vw, 36px);
+  border-radius: var(--r);
+  background: var(--teal);
+  color: var(--on-teal);
+}
+
+.mailcard .addr {
+  font-size: var(--t-mail);
+  font-weight: 800;
+  letter-spacing: -.02em;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.mailcard .btn {
+  justify-self: start;
+  margin-top: 10px;
+}

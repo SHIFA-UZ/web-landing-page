@@ -1,0 +1,151 @@
+/* Pricing: plan "tickets" rendered by main.js, with a perforated stub holding the price. */
+
+.tickets {
+  display: grid;
+  gap: 18px;
+}
+
+.ticket {
+  position: relative;
+  display: grid;
+  border-radius: var(--r);
+  background: var(--surface);
+  box-shadow: var(--sh-card);
+  transition: transform 300ms var(--ease-out);
+}
+
+.ticket.pro {
+  background: var(--teal);
+  color: var(--on-teal);
+}
+
+.ticket .main {
+  display: grid;
+  gap: 18px;
+  padding: clamp(22px, 3.2vw, 40px);
+}
+
+.ticket h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  font-size: var(--t-h2);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  color: var(--teal-70);
+  font-size: var(--t-xs);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.ticket ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr));
+  gap: 8px 28px;
+  font-weight: 600;
+}
+
+.ticket li {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  gap: 10px;
+  align-items: start;
+}
+
+.ticket li svg {
+  margin-top: 3px;
+  color: var(--teal);
+}
+
+.ticket.pro li svg {
+  color: var(--on-teal);
+}
+
+/* the dotted line and the two notches are punched out in the page colour */
+.stub {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  align-content: center;
+  padding: clamp(22px, 3vw, 36px);
+  border-top: 6px dotted var(--canvas);
+}
+
+.stub::before,
+.stub::after {
+  content: "";
+  position: absolute;
+  top: -17px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--canvas);
+}
+
+.stub::before {
+  left: -14px;
+}
+
+.stub::after {
+  right: -14px;
+}
+
+.price {
+  font-size: var(--t-price);
+  font-weight: 800;
+  letter-spacing: -.04em;
+  line-height: .95;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.price small {
+  display: block;
+  margin-top: 8px;
+  font-size: var(--t-md);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.stub .btn {
+  width: 100%;
+}
+
+/* note: currently loses to the entrance rule `.js [data-r].in { transform: none }` in motion.css */
+@media (hover: hover) and (pointer: fine) {
+  .ticket:hover {
+    transform: translateY(-4px);
+  }
+}
+
+/* wide: stub on the right, perforation turns vertical */
+@media (min-width: 900px) {
+  .ticket {
+    grid-template-columns: 7fr 3fr;
+  }
+
+  .stub {
+    border-top: 0;
+    border-left: 6px dotted var(--canvas);
+  }
+
+  .stub::before {
+    top: -14px;
+    left: -17px;
+  }
+
+  .stub::after {
+    top: auto;
+    right: auto;
+    bottom: -14px;
+    left: -17px;
+  }
+}

@@ -1,0 +1,58 @@
+/* Site footer: brand, link columns and the legal line. */
+
+footer {
+  padding-block: clamp(40px, 7vh, 72px) 36px;
+}
+
+.foot {
+  display: grid;
+  gap: 36px;
+}
+
+@media (min-width: 900px) {
+  .foot {
+    grid-template-columns: 5fr 7fr;
+    gap: 64px;
+  }
+}
+
+.foot-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 28px;
+}
+
+.foot-cols > div {
+  min-width: 0;
+}
+
+.foot h3 {
+  margin-bottom: 10px;
+  font-size: var(--t-md);
+  letter-spacing: 0;
+}
+
+.foot li {
+  margin-bottom: 8px;
+}
+
+.foot a {
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .foot a:hover {
+    color: var(--teal-text);
+  }
+}
+
+.legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 32px;
+  margin-top: 48px;
+  color: var(--ink2);
+  font-size: var(--t-sm);
+}

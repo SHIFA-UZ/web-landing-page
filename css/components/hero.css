@@ -1,0 +1,197 @@
+/* Page header: teal stage under the nav with the title, the logo watermark and (home only) the phone with notification chips. */
+
+/* slides up under the sticky nav (96px desktop, 140px when the nav wraps) */
+.hero {
+  position: relative;
+  overflow: clip;
+  margin-top: -96px;
+  padding-top: calc(96px + clamp(36px, 7vh, 88px));
+  padding-bottom: 0;
+  border-radius: 0 0 var(--r-stage) var(--r-stage);
+  background: var(--teal);
+  color: var(--on-teal);
+}
+
+.hero.sub {
+  padding-bottom: clamp(40px, 7vh, 80px);
+}
+
+@media (max-width: 1100px) {
+  .hero {
+    margin-top: -140px;
+    padding-top: calc(140px + 36px);
+  }
+}
+
+.hero-in {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 36px;
+  align-items: center;
+  justify-items: center;
+  text-align: center;
+}
+
+@media (min-width: 960px) {
+  .hero-in {
+    gap: 24px;
+  }
+}
+
+/* main.js wraps each title line in .ln > span for the line-up entrance */
+.hero h1 .ln {
+  display: block;
+  overflow: hidden;
+  padding-bottom: .08em;
+  margin-bottom: -.08em;
+}
+
+.hero h1 .ln > span {
+  display: block;
+}
+
+:root[lang=en] .hero:not(.sub) h1 .ln > span {
+  white-space: nowrap;
+}
+
+.hero .lede {
+  margin-top: 22px;
+  margin-inline: auto;
+}
+
+/* big logo mark, top right */
+.wm {
+  position: absolute;
+  top: -12%;
+  right: -6%;
+  display: block;
+  width: min(760px, 90vw);
+  opacity: .14;
+  pointer-events: none;
+}
+
+/* ---------- home: phone rising out of the stage ---------- */
+.hero-art {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  justify-self: center;
+  width: min(620px, 100%);
+  margin-top: 12px;
+  padding-top: 24px;
+}
+
+.hero .disc {
+  width: min(560px, 100%);
+  translate: -50% -30%;
+  background: var(--white-25);
+}
+
+.hero:not(.sub) .phone {
+  margin-bottom: -34%;
+}
+
+/* floating notification chips (from the app's Notification component) */
+.chip {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  max-width: 210px;
+  padding: 11px 14px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--sh-card);
+  color: var(--ink);
+  font-size: var(--t-2xs);
+  line-height: 1.3;
+  text-align: left;
+}
+
+.chip i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--tint);
+  color: var(--teal-text);
+}
+
+.chip b {
+  display: block;
+  font-size: var(--t-xs);
+}
+
+.chip span {
+  color: var(--ink2);
+}
+
+.chip.c1 {
+  top: 16%;
+  left: -2%;
+}
+
+.chip.c2 {
+  top: 46%;
+  right: -4%;
+}
+
+.chip.c3 {
+  bottom: 10%;
+  left: -4%;
+}
+
+@media (max-width: 520px) {
+  .chip {
+    max-width: 190px;
+  }
+
+  .chip.c1,
+  .chip.c3 {
+    display: none;
+  }
+
+  .chip.c2 {
+    top: auto;
+    bottom: 38%;
+    right: -6px;
+  }
+}
+
+@keyframes chip {
+  0%, 6% {
+    opacity: 0;
+    transform: translateY(18px) scale(.94);
+  }
+
+  12%, 78% {
+    opacity: 1;
+    transform: none;
+  }
+
+  86%, 100% {
+    opacity: 0;
+    transform: translateY(-10px) scale(.98);
+  }
+}
+
+@keyframes bob {
+  50% {
+    translate: 0 -8px;
+  }
+}
+
+.js .chip {
+  animation: chip 9s var(--ease-out) infinite both, bob 5s ease-in-out infinite;
+}
+
+.js .chip.c2 {
+  animation-delay: 1.4s, .6s;
+}
+
+.js .chip.c3 {
+  animation-delay: 2.8s, 1.2s;
+}

@@ -1,0 +1,35 @@
+/* About: office cards with the address and a Google Maps button. */
+
+.offices {
+  display: grid;
+  gap: 20px;
+}
+
+@media (min-width: 900px) {
+  .offices {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.office {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  padding: clamp(20px, 3vw, 36px);
+  overflow: hidden;
+  border-radius: var(--r);
+  background: var(--surface);
+  box-shadow: var(--sh-card);
+}
+
+.office address {
+  color: var(--ink2);
+  font-size: var(--t-lede);
+  font-style: normal;
+  line-height: 1.4;
+}
+
+.office .btn {
+  justify-self: start;
+  margin-top: 8px;
+}
