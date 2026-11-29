@@ -11,9 +11,9 @@
 // js/analytics.js then loads nothing and makes no network requests, even after a visitor opts in.
 // See docs/ANALYTICS.md.
 window.SHIFA_FIREBASE_CONFIG = {
-  apiKey: '',
-  authDomain: '',
-  projectId: '',
-  appId: '',
-  measurementId: ''
+  apiKey: 'AIzaSyBYak76HavykIQwQkB6qLDebCKwvC69Sxk',
+  authDomain: 'shifa-doctor-staging.firebaseapp.com',
+  projectId: 'shifa-doctor-staging',
+  appId: '1:55173524197:web:9f251c8ed3ca4f6892420c',
+  measurementId: 'G-BX7GS7RPQY'
 };
