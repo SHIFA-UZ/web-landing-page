@@ -111,8 +111,7 @@ Features never call each other; they react to these events.
 - **Focus:** after navigation focus goes to the first `h1`/`h2` of the anchor target or the page
   (`focusHeading`, with `preventScroll`). Page `h1`s carry `tabindex="-1"`; the skip link
   (`.skip`, `a11y.skip`) focuses the current page heading without changing the route.
-- **Transition:** see [View transitions](#view-transitions). `go()` also writes `data-nav="fwd|back"`
-  on `<html>` from the order in `PAGES`; no CSS reads it at the moment.
+- **Transition:** see [View transitions](#view-transitions).
 - **Server side:** `.htaccess` redirects (302) every path that is not a file, a directory or a
   `.php` URL to `/index.html`, so deep paths land on home. `404.html` is served only for missing
   `.php` URLs.
@@ -350,9 +349,11 @@ What loads when:
 | After opt-in only | Firebase SDK 13.2.0 from `www.gstatic.com`, then `gtag.js` and GA hits |
 
 - `.htaccess` enables gzip for HTML, CSS, JS, JSON, SVG and XML, and sets `Expires` for PNG, SVG,
-  ICO, WebP (1 month), WOFF2 (1 year), CSS and JS (1 week) and HTML (0). It declares the WebP and
+  ICO, WebP (1 month), WOFF2 (1 year), and HTML, CSS and JS (0: revalidated on every visit). It declares the WebP and
   WOFF2 types for Apache builds that lack them.
 - File names are not fingerprinted, except the fonts (`manrope-v23-…`: a new font version gets a
-  new name); after a deploy, browsers may use cached CSS and JS for up to a week.
+  new name). CSS and JS are revalidated instead, so a deploy never pairs new HTML with old scripts.
+  The `?v=2` on the URLs in `index.html` and `loadLang()` is a one-off for the launch: the old site
+  let browsers keep `js/main.js` and `js/translations.js` for a week.
 - Timers (phone cycle, chat, hotspots, cycle) keep running for the life of the tab but skip work
   while their page is hidden (`offsetParent` check).

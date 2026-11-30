@@ -116,7 +116,7 @@ and with reduced motion on.
 | `data-anchor="pv-<n>"` | privacy contents link (rendered by `initLegal()`) |
 
 On `<html>`: `.js` (set by `theme-init.js`), `data-theme`, `data-vt="inpage"` (booking demo),
-`data-nav`, and the inline `--cx` / `--cy` (view transition origin).
+and the inline `--cx` / `--cy` (view transition origin).
 
 ### CSS
 
@@ -128,7 +128,7 @@ On `<html>`: `.js` (set by `theme-init.js`), `data-theme`, `data-vt="inpage"` (b
 - Class names are short, flat and lowercase (`.blk`, `.sheet`, `.dl`, `.hot`, `.prop`); modifiers are
   extra classes (`.btn.ghost`, `.hero.sub`, `.show.flip`, `.ticket.pro`, `.phone.is-doc`).
 - State: classes `.is-active` (page), `.on` (current item), `.in` (entered), `.run` (autoplay bar),
-  `.swap`, `.new`, `.done`, `.scrolly`, `.is-sent` / `.is-error`; and ARIA attributes styled
+  `.swap`, `.new`, `.done`, `.scrolly`, `.is-error`; and ARIA attributes styled
   directly (`[aria-pressed=true]`, `[aria-selected=true]`, `[aria-current=page]`,
   `[aria-invalid=true]`).
 - Hover styles only inside `@media (hover: hover) and (pointer: fine)`.
@@ -159,7 +159,7 @@ On `<html>`: `.js` (set by `theme-init.js`), `data-theme`, `data-vt="inpage"` (b
    `og:locale:alternate` tag.
 4. `tools/check-i18n.mjs`: add the file to `files` and the code to the checked list.
 5. `send-mail.php`: add a `$confirmations` entry and the code to the `in_array($lang, …)` list.
-6. `404.html`: add the code to its `t` table.
+6. `js/404.js`: add the code to its `t` table.
 
 ### Add or change a translation key
 
@@ -300,12 +300,12 @@ Verified in the code, not yet fixed:
 
 - **Uzbek apostrophes:** Manrope has no glyphs for `ʻ` (U+02BB) and `ʼ` (U+02BC), so they render in
   the fallback font.
-- **Dead code:** `data-nav` (set by `go()`, read by no CSS); the hover lift on `.quote` and `.ticket`
+- **Dead code:** the hover lift on `.quote` and `.ticket`
   never applies because the entrance rule `.js [data-r].in { transform: none }` wins (noted in
-  their CSS); `<span class="dl-accent">` in `download.heading` has no styles; 23 unused translation
-  keys (listed in [`docs/I18N.md`](docs/I18N.md#unused-keys)).
-- **Caching:** file names are not fingerprinted (except the fonts), so CSS and JS can be stale for
-  up to a week after a deploy.
+  their CSS); `<span class="dl-accent">` in `download.heading` has no styles.
+- **Caching:** CSS and JS are sent with `max-age=0` and revalidated on every visit, so no version
+  bump is needed for a deploy. The `?v=2` on the script and stylesheet URLs (and on `js/lang/*.js`
+  in `loadLang()`) only exists to get past copies the old site let browsers cache for a week.
 - **404 handling:** the `.htaccess` fallback redirects every unknown non-PHP path to `/index.html`
   (302), so `404.html` is only reached for missing `.php` URLs. `404.html` still uses the old
   palette.

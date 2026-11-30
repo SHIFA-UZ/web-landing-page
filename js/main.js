@@ -125,7 +125,7 @@
       const script = document.createElement('script');
       const done = ok => { clearTimeout(timer); if (!ok) delete pendingLangs[code]; resolve(ok); };
       const timer = setTimeout(() => done(false), 5000);
-      script.src = `js/lang/${code}.js`;
+      script.src = `js/lang/${code}.js?v=2`; // same ?v= as the script tags in index.html
       script.onload = () => done(Boolean(I18N[code]));
       script.onerror = () => { script.remove(); done(false); };
       document.head.append(script);
@@ -223,7 +223,6 @@
       root.dataset.theme = next;
       syncThemeColor();
       store.set('shifa-theme', next);
-      delete root.dataset.vt;
       track('theme_change', { theme: next });
     });
   }
@@ -392,7 +391,7 @@
       const name = t(k('name')) + (plan.badge ? ` <span class="pill">${t(k('badge'))}</span>` : '');
       const banner = plan.banner ? `<p class="soft" style="max-width:44em">${t(k('banner'))}</p>` : '';
       const features = Array.from({ length: plan.features }, (_, i) => `<li>${CHECK_ICON}<span>${t(k('f' + (i + 1)))}</span></li>`).join('');
-      return `<article class="ticket${plan.className || ''} in" data-r><div class="main"><h3>${name}</h3>${banner}<ul>${features}</ul></div>` +
+      return `<article class="ticket${plan.className || ''}" data-r><div class="main"><h3>${name}</h3>${banner}<ul>${features}</ul></div>` +
         `<div class="stub"><p class="price">${plan.custom ? t(k('amount')) : price(plan.id)}</p>` +
         `<a class="btn" href="#contact" data-go="about" data-scroll="contact" data-track="get_started_${plan.id}">${t(k('cta'))}</a></div></article>`;
     };
@@ -407,7 +406,7 @@
     on('shifa:langchange', () => {
       el.innerHTML = CLINIC_LOGOS.map((logo, i) => {
         const k = field => `testimonials.q${i + 1}.${field}`;
-        return `<figure class="quote in" data-r><blockquote>${t(k('text'))}</blockquote><figcaption>` +
+        return `<figure class="quote" data-r><blockquote>${t(k('text'))}</blockquote><figcaption>` +
           `<img src="assets/images/clinics/${logo}.webp" width="200" height="200" loading="lazy" alt="">` +
           `<span><b>${t(k('name'))}</b><span class="soft">${t(k('clinic'))}</span></span></figcaption></figure>`;
       }).join('');
@@ -660,14 +659,14 @@
       } catch (_) { /* network error: result stays 'error' */ }
 
       track('contact_form_submit', { result });
-      button.classList.add(result === 'sent' ? 'is-sent' : 'is-error');
+      button.classList.toggle('is-error', result === 'error');
       setText(button, `contact.form.${result}`);
       showMessage(`contact.form.${result}`, result === 'error');
       if (result === 'sent') { form.reset(); stamp(); }
       setTimeout(() => {
         busy = false;
         button.disabled = false;
-        button.classList.remove('is-sent', 'is-error');
+        button.classList.remove('is-error');
         setText(button, 'contact.form.submit');
       }, BUTTON_RESET_MS);
     });
@@ -764,8 +763,10 @@
       if (opener) $('[data-consent]', sheet).focus(); // reopened on purpose: move focus in
     };
     const close = () => {
+      // Opened by itself: focus would be lost with the hidden button, so hand it to the page heading.
+      const next = opener || (sheet.contains(document.activeElement) ? $('.page.is-active h1') : null);
       sheet.hidden = true;
-      opener?.focus();
+      next?.focus({ preventScroll: true });
       opener = null;
     };
 
@@ -877,10 +878,13 @@
     const go = (page, anchor, { event, fromHistory = false } = {}) => {
       if (!fromHistory && hashFor(page, anchor) !== location.hash) try { history.pushState(null, '', hashFor(page, anchor)); } catch (_) {}
       handledHash = location.hash;
-      if (page === current) { scrollToAnchor(anchor, !fromHistory); return; }
+      if (page === current) {
+        const target = scrollToAnchor(anchor, !fromHistory);
+        if (target) focusHeading(target); // keyboard focus follows the scroll
+        return;
+      }
       const previous = current;
       current = page; // set now: the view transition runs show() later
-      root.dataset.nav = PAGES.indexOf(page) < PAGES.indexOf(previous) ? 'back' : 'fwd';
       delete root.dataset.vt;
       if (event) { root.style.setProperty('--cx', event.clientX + 'px'); root.style.setProperty('--cy', event.clientY + 'px'); }
       const run = () => show(page, previous, anchor, true);
