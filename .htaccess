@@ -36,8 +36,9 @@ ErrorDocument 404 /404.html
   AddType font/woff2 .woff2
 </IfModule>
 
-# Browser caching. CSS and JS are revalidated on every visit (a cheap 304), so a deploy can never
-# pair new HTML with old scripts or styles. Fonts carry a version in the file name.
+# Browser caching. On the live server nginx (Engintron) serves static files itself and ignores these
+# rules: CSS and JS get 30 days, images 60. So the deploy workflow stamps every CSS and JS URL with
+# the commit id (?v=), and a changed image needs a new file name.
 <IfModule mod_expires.c>
   ExpiresActive On
   ExpiresByType image/png "access plus 1 month"

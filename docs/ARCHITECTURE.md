@@ -352,8 +352,9 @@ What loads when:
   ICO, WebP (1 month), WOFF2 (1 year), and HTML, CSS and JS (0: revalidated on every visit). It declares the WebP and
   WOFF2 types for Apache builds that lack them.
 - File names are not fingerprinted, except the fonts (`manrope-v23-…`: a new font version gets a
-  new name). CSS and JS are revalidated instead, so a deploy never pairs new HTML with old scripts.
-  The `?v=2` on the URLs in `index.html` and `loadLang()` is a one-off for the launch: the old site
-  let browsers keep `js/main.js` and `js/translations.js` for a week.
+  new name). The live server (nginx in front of Apache) ignores the `Expires` rules and caches CSS
+  and JS for 30 days and images for 60. The deploy workflow therefore replaces every `?v=…` in
+  `index.html`, `404.html`, `css/site.css` and `js/main.js` with the commit id. A changed image
+  needs a new file name.
 - Timers (phone cycle, chat, hotspots, cycle) keep running for the life of the tab but skip work
   while their page is hidden (`offsetParent` check).
