@@ -22,9 +22,9 @@
     lang: /^(en|de|ru|uz)$/,
     theme: /^(light|dark)$/,
     debug_analytics: /^1$/,
-    utm_source: /^[\w.-]{1,64}$/,
-    utm_medium: /^[\w.-]{1,64}$/,
-    utm_campaign: /^[\w.-]{1,64}$/
+    utm_source: /^[\w .+-]{1,100}$/,
+    utm_medium: /^[\w .+-]{1,100}$/,
+    utm_campaign: /^[\w .+-]{1,100}$/
   };
   var clean = new URLSearchParams();
   params.forEach(function (value, key) {
