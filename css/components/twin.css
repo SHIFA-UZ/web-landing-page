@@ -1,0 +1,179 @@
+/* Future: digital-twin panel (illustration, hotspots, proposal card) and the Home teaser; always light, in both themes. */
+
+.twin {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(12px, 2vw, 24px);
+  align-items: center;
+  padding: clamp(16px, 2.4vw, 28px);
+  border-radius: var(--r);
+  background: var(--paper);
+  color: var(--paper-ink);
+  box-shadow: var(--sh-card);
+}
+
+.twin-fig {
+  position: relative;
+}
+
+.twin-fig img {
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 560px) {
+  .twin {
+    grid-template-columns: 1fr;
+  }
+
+  .twin-fig {
+    width: 62%;
+    margin-inline: auto;
+  }
+}
+
+/* hotspots on the figure; main.js moves .on in step with the .hot cards */
+.dot {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  translate: -50% -50%;
+  border: 3px solid var(--paper);
+  border-radius: 50%;
+  background: var(--teal);
+  box-shadow: var(--sh-dot);
+  transition: transform 300ms var(--ease-out);
+}
+
+.dot::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border: 3px solid var(--teal);
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.dot.on {
+  transform: scale(1.35);
+}
+
+.dot.on::after {
+  animation: ping 1.6s var(--ease-out) infinite;
+}
+
+@keyframes ping {
+  from {
+    transform: scale(1);
+    opacity: .9;
+  }
+
+  to {
+    transform: scale(3.6);
+    opacity: 0;
+  }
+}
+
+.hots {
+  display: grid;
+  gap: 10px;
+}
+
+.hot {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 2px solid transparent;
+  border-radius: var(--r-md);
+  background: var(--paper-canvas);
+  font-size: var(--t-sm);
+  line-height: 1.35;
+  transition: background-color 300ms ease, transform 300ms var(--ease-out);
+}
+
+.hot b {
+  font-size: var(--t-md);
+}
+
+.hot span {
+  color: var(--paper-ink2);
+}
+
+.hot.on {
+  border-color: var(--teal);
+  background: var(--paper-tint);
+  transform: translateX(-6px);
+}
+
+/* proposal card: dark card with accept / change / reject */
+.prop {
+  display: grid;
+  gap: 10px;
+  margin-top: 6px;
+  padding: 14px;
+  border-radius: var(--r-md);
+  background: var(--paper-ink);
+  color: var(--paper);
+}
+
+.prop small {
+  color: var(--prop-label);
+  font-weight: 700;
+  font-size: var(--t-2xs);
+}
+
+.prop-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.prop-btns button {
+  flex: none;
+  height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--white-15);
+  color: var(--paper);
+  font: 700 var(--t-xs) var(--font);
+  cursor: pointer;
+  transition: transform 140ms var(--ease-out), background-color 180ms ease;
+}
+
+.prop-btns button:first-child {
+  background: var(--teal);
+}
+
+.prop-btns button:active {
+  transform: scale(.95);
+}
+
+.prop-status {
+  min-height: 1.4em;
+  color: var(--prop-status);
+  font-size: var(--t-xs);
+}
+
+.sample {
+  grid-column: 1/-1;
+  color: var(--paper-muted);
+  font-size: var(--t-2xs);
+}
+
+/* Home teaser linking to the Future page */
+.teaser-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  overflow: hidden;
+  border-radius: var(--r);
+  background: var(--paper);
+  box-shadow: var(--sh-card);
+}
+
+.teaser-art img {
+  width: min(250px, 60%);
+  height: auto;
+}

@@ -1,0 +1,55 @@
+/* Home: clinic testimonials rendered by main.js. */
+
+.quotes {
+  display: grid;
+  gap: 20px;
+}
+
+@media (min-width: 900px) {
+  .quotes {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.quote {
+  display: grid;
+  gap: 20px;
+  align-content: space-between;
+  padding: clamp(20px, 3vw, 36px);
+  border-radius: var(--r);
+  background: var(--canvas);
+  transition: transform 300ms var(--ease-out);
+}
+
+.quote blockquote {
+  font-size: var(--t-lede);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -.01em;
+  text-wrap: pretty;
+}
+
+.quote figcaption {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.quote img {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.quote b {
+  display: block;
+}
+
+/* note: currently loses to the entrance rule `.js [data-r].in { transform: none }` in motion.css */
+@media (hover: hover) and (pointer: fine) {
+  .quote:hover {
+    transform: translateY(-4px);
+  }
+}

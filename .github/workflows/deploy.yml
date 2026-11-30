@@ -27,3 +27,8 @@ jobs:
             CLAUDE.md
             README.md
             shifa_v7.html
+            docs/**
+            tests/**
+            tools/**
+            .rate_limits/**
+            .claude/**

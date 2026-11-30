@@ -1,0 +1,192 @@
+/* Future: the loop diagram, a progress ring with five nodes next to an accordion of steps (state set by main.js). */
+
+/* registered so the ring's conic fill can transition; main.js sets --p inline on #ring */
+@property --p {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: .2;
+}
+
+.cycle {
+  display: grid;
+  gap: 32px;
+  align-items: center;
+  text-align: left;
+}
+
+@media (min-width: 900px) {
+  .cycle {
+    grid-template-columns: 5fr 7fr;
+    gap: 56px;
+  }
+}
+
+/* ---------- ring ---------- */
+.ring {
+  --p: .2;
+  position: relative;
+  width: min(340px, 78vw);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  transition: --p 700ms var(--ease-in-out);
+}
+
+.ring::before {
+  content: "";
+  position: absolute;
+  inset: 22px;
+  border-radius: 50%;
+  background: conic-gradient(var(--teal) calc(var(--p) * 360deg), var(--line) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+}
+
+/* five nodes spread round the ring by their inline --n (0-4) */
+.ring .node {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -22px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--canvas);
+  box-shadow: 0 0 0 4px var(--surface);
+  color: var(--ink2);
+  font: 800 var(--t-md) var(--font);
+  cursor: pointer;
+  transform: rotate(calc(var(--n) * 72deg)) translateY(calc(-1 * (min(340px, 78vw) / 2 - 22px))) rotate(calc(var(--n) * -72deg));
+  transition: background-color 300ms ease, color 300ms ease, scale 300ms var(--ease-out);
+}
+
+.ring .node.done {
+  background: var(--tint);
+  color: var(--teal-text);
+}
+
+.ring .node.on {
+  background: var(--teal);
+  color: var(--on-teal);
+  scale: 1.2;
+}
+
+.ring-mid {
+  position: absolute;
+  inset: 70px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.ring-mid svg {
+  color: var(--teal);
+  animation: spin 9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.ring-mid span {
+  max-width: 13em;
+  color: var(--ink2);
+  font-weight: 700;
+  font-size: var(--t-sm);
+  line-height: 1.35;
+}
+
+/* ---------- steps ---------- */
+.steps {
+  display: grid;
+  align-content: start; /* main.js reserves the height with the longest step open; steps stay packed at the top */
+  gap: 8px;
+}
+
+.steps li {
+  display: block;
+}
+
+.steps button {
+  all: unset;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: 4px 14px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 2px solid transparent;
+  border-radius: var(--r-lg);
+  cursor: pointer;
+  transition: background-color 300ms ease, border-color 300ms ease;
+}
+
+.steps button:focus-visible {
+  outline: 3px solid var(--teal-text);
+  outline-offset: 2px;
+}
+
+.steps i {
+  display: grid;
+  place-items: center;
+  grid-row: 1/3;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--canvas);
+  color: var(--ink2);
+  font: 800 var(--t-sm) var(--font);
+  transition: background-color 300ms ease, color 300ms ease;
+}
+
+.steps b {
+  align-self: center;
+  font-size: var(--t-lg);
+}
+
+/* description collapses to zero height unless the step is .on */
+.steps span {
+  display: grid;
+  grid-column: 2;
+  grid-template-rows: 0fr;
+  color: var(--ink2);
+  transition: grid-template-rows 400ms var(--ease-out);
+}
+
+.steps span > em {
+  min-height: 0;
+  overflow: hidden;
+  font-style: normal;
+}
+
+.steps li.on button {
+  border-color: var(--teal);
+  background: var(--tint);
+}
+
+.steps li.on i {
+  background: var(--teal);
+  color: var(--on-teal);
+}
+
+.steps li.on span {
+  grid-template-rows: 1fr;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .steps li:not(.on) button:hover {
+    background: var(--canvas);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .steps span {
+    grid-template-rows: 1fr;
+  }
+}

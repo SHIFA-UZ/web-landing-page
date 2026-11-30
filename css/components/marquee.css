@@ -1,0 +1,40 @@
+/* Home: scrolling band of clinic names under the hero. */
+
+.band {
+  overflow: hidden;
+  padding-block: clamp(20px, 4vh, 40px);
+  color: var(--teal);
+}
+
+/* the track holds the names twice, so moving it by half loops seamlessly */
+.track {
+  display: flex;
+  width: max-content;
+  animation: marquee 40s linear infinite;
+}
+
+.track span {
+  display: flex;
+  align-items: center;
+  font-size: var(--t-marquee);
+  font-weight: 800;
+  letter-spacing: -.035em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.track span::after {
+  content: "";
+  width: .26em;
+  height: .26em;
+  margin: 0 .5em;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .55;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}

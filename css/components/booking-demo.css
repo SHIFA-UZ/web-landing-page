@@ -1,0 +1,224 @@
+/* Home: live booking demo, patient side (slots) and doctor side (schedule rows rendered by main.js). */
+
+.demo {
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 900px) {
+  .demo {
+    grid-template-columns: 5fr 7fr;
+    gap: 22px;
+    align-items: start;
+  }
+}
+
+.ui {
+  min-width: 0;
+  padding: clamp(16px, 2.2vw, 26px);
+  border-radius: var(--r);
+  background: var(--canvas);
+  font-size: var(--t-sm);
+  line-height: 1.35;
+}
+
+.ui-label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  font-weight: 800;
+  font-size: var(--t-md);
+}
+
+/* ---------- patient side ---------- */
+.doc {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 14px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.doc b {
+  display: block;
+  font-size: var(--t-md);
+}
+
+.doc span:not(.av) {
+  color: var(--ink2);
+}
+
+.av {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--teal);
+  color: var(--on-teal);
+  font-weight: 800;
+  font-size: var(--t-sm);
+}
+
+.seg {
+  display: inline-flex;
+  margin: 16px 0 4px;
+  padding: 4px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+}
+
+.seg button {
+  padding: 10px 18px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  color: var(--ink2);
+  font: 700 var(--t-xs) var(--font);
+  cursor: pointer;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.seg button[aria-pressed=true] {
+  background: var(--teal);
+  color: var(--on-teal);
+}
+
+.lbl {
+  margin: 14px 0 10px;
+  font-weight: 800;
+}
+
+.slots {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.slots button {
+  min-height: 44px;
+  border: 2px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--ink);
+  font: 700 var(--t-sm) var(--font);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: transform 140ms var(--ease-out), background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.slots button:active {
+  transform: scale(.95);
+}
+
+.slots button[aria-pressed=true] {
+  border-color: var(--teal);
+  background: var(--teal);
+  color: var(--on-teal);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .slots button:hover {
+    border-color: var(--teal);
+  }
+}
+
+.note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 2px solid var(--teal);
+  border-radius: 12px;
+  background: var(--tint);
+  font-weight: 600;
+}
+
+/* ---------- doctor side ---------- */
+.kpis {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.kpis div {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--ink2);
+  overflow-wrap: anywhere;
+}
+
+.kpis b {
+  display: block;
+  color: var(--ink);
+  font-size: var(--t-2xl);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.rows {
+  display: grid;
+  gap: 8px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 52px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.row > div {
+  min-width: 0;
+}
+
+.row time {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.row b {
+  display: block;
+}
+
+.row span.d {
+  color: var(--ink2);
+  font-size: var(--t-xs);
+}
+
+/* the row the visitor just booked */
+.row.new {
+  background: var(--tint);
+  box-shadow: inset 0 0 0 2px var(--teal);
+}
+
+.cap {
+  margin-top: 16px;
+  font-size: var(--t-sm);
+  color: var(--ink2);
+}
+
+@media (max-width: 480px) {
+  .slots {
+    grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+  }
+
+  .row {
+    grid-template-columns: 46px 1fr auto;
+    gap: 8px;
+    padding: 10px;
+  }
+}

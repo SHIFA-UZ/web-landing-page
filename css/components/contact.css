@@ -1,0 +1,94 @@
+/* About: open role card and the contact form. */
+
+.role {
+  display: grid;
+  gap: 16px;
+  padding: clamp(20px, 3vw, 36px);
+  border-radius: var(--r);
+  background: var(--canvas);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.copyable {
+  color: var(--teal-text);
+  font-weight: 800;
+  user-select: all;
+}
+
+form {
+  display: grid;
+  gap: 14px;
+  padding: clamp(20px, 3vw, 36px);
+  border-radius: var(--r);
+  background: var(--canvas);
+}
+
+label {
+  display: grid;
+  gap: 6px;
+  font-weight: 700;
+  font-size: var(--t-sm);
+}
+
+input,
+textarea {
+  padding: 13px 14px;
+  border: 2px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 var(--t-md) var(--font);
+  caret-color: var(--teal);
+  transition: border-color 160ms ease;
+}
+
+input:focus,
+textarea:focus {
+  outline: 0;
+  border-color: var(--teal);
+}
+
+textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.form-msg {
+  min-height: 1.5em;
+  font-weight: 600;
+}
+
+/* Honeypot field: present for bots, off screen for people. */
+.hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+
+/* Form states set by js/main.js. */
+.form-msg.is-error {
+  color: var(--error);
+}
+
+input[aria-invalid=true],
+textarea[aria-invalid=true] {
+  border-color: var(--error);
+}
+
+.btn:disabled {
+  cursor: progress;
+  opacity: .85;
+}
+
+.btn.is-error {
+  background: var(--error);
+  color: var(--surface); /* white in light; dark text on the lighter dark-theme red */
+}

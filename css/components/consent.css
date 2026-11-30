@@ -1,0 +1,76 @@
+/* Consent bottom sheet: asks before analytics loads; reopened from "Cookie settings" in the footer. */
+
+.consent {
+  position: fixed;
+  z-index: 60;
+  left: max(12px, env(safe-area-inset-left, 0px));
+  right: max(12px, env(safe-area-inset-right, 0px));
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  gap: 10px;
+  padding: 20px 22px;
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: var(--r);
+  box-shadow: var(--sh-float), 0 0 0 1px var(--line);
+  animation: consent-in 420ms var(--ease-out) both;
+}
+
+.consent[hidden] {
+  display: none;
+}
+
+.consent-title {
+  font-size: 1.125rem;
+  letter-spacing: -.01em;
+  line-height: 1.25;
+}
+
+.consent p {
+  font-size: var(--t-sm);
+  line-height: 1.5;
+  color: var(--ink2);
+}
+
+.consent a {
+  justify-self: start;
+  font-size: var(--t-sm);
+  font-weight: 700;
+  color: var(--teal-text);
+}
+
+/* Both choices carry the same weight: neither is styled as the default. */
+.consent-btns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.consent-btns .btn {
+  min-height: 44px;
+  padding: 0 22px;
+}
+
+@media (max-width: 420px) {
+  .consent-btns .btn {
+    flex: 1;
+  }
+}
+
+@media (min-width: 700px) {
+  .consent {
+    left: auto;
+    right: 24px;
+    bottom: 24px;
+    width: min(440px, calc(100vw - 48px));
+  }
+}
+
+@keyframes consent-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}

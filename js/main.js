@@ -1,1 +1,945 @@
-(function(){var e=localStorage.getItem("shifa-theme"),n=e==="dark"||!e&&window.matchMedia("(prefers-color-scheme: dark)").matches;n&&document.documentElement.setAttribute("data-theme","dark")})(),document.addEventListener("DOMContentLoaded",()=>{initNavigation(),initMobileMenu(),initFeatureTabs(),initNavScroll(),initContactForm(),initScrollTo(),initI18n(),initOfficesMap(),initCookieBanner(),initScrollReveal(),initHeroAnimations(),initDarkMode(),initAIChat(),initBookingWidget(),initVideoWidget(),initDoctorWidget(),initEhrWidget({widgetId:"ehrd-widget",mainId:"ehrd-main",modalEmptyId:"ehrd-modal-empty",modalFilledId:"ehrd-modal-filled",uploadBtnId:"ehrd-upload-btn",selectBtnId:"ehrd-select-btn",submitBtnId:"ehrd-submit-btn",cursorId:"ehrd-cursor",bloodRowId:"ehrd-blood-row"}),initEhrWidget({widgetId:"ehrp-widget",mainId:"ehrp-main",modalEmptyId:"ehrp-modal-empty",modalFilledId:"ehrp-modal-filled",uploadBtnId:"ehrp-upload-btn",selectBtnId:"ehrp-select-btn",submitBtnId:"ehrp-submit-btn",cursorId:"ehrp-cursor"}),initSmrWidget(),initAIReportWidget(),initFeatureChatWidget(),initPmWidget(),initAnlWidget(),initCalWidget(),initRxWidget()});function initNavigation(){const e=["product","features","pricing","contact","privacy","download","delete-account"];var n=!1;function s(c,f){const r=document.querySelector(".page.is-active"),d=document.getElementById(`page-${c}`);if(!d||d===r)return;e.forEach(g=>{const b=document.getElementById(`n-${g}`),a=document.getElementById(`d-${g}`);b&&b.classList.remove("is-active"),a&&a.classList.remove("is-active")});const l=document.getElementById(`n-${c}`),m=document.getElementById(`d-${c}`);l&&l.classList.add("is-active"),m&&m.classList.add("is-active");function y(){document.querySelectorAll(".page").forEach(g=>{g.classList.remove("is-active"),g.classList.remove("is-leaving")}),d.classList.add("is-active"),f||window.scrollTo({top:0}),n=!1,document.dispatchEvent(new CustomEvent("shifa:pagechange",{detail:{id:c}}))}r&&!f&&r.classList.add("is-leaving"),y()}function i(){const c=location.hash.replace("#","");return e.includes(c)?c:null}const o=i();o&&o!=="product"&&s(o,!0),window.addEventListener("popstate",()=>{const c=i()||"product";s(c,!1)}),document.addEventListener("click",c=>{const f=c.target.closest("[data-page]");if(!f)return;const r=f.dataset.page;if(e.includes(r)){c.preventDefault(),history.pushState(null,"","#"+r),s(r);const d=f.dataset.tab;if(d){const m=document.querySelector(`.tab-btn[data-tab="${d}"]`);m&&m.click()}const l=f.dataset.scrollTo;l&&setTimeout(()=>{const m=document.getElementById(l);m&&m.scrollIntoView({behavior:"smooth",block:"start"})},450)}})}function initMobileMenu(){const e=document.getElementById("burger"),n=document.getElementById("drawer");if(!e||!n)return;e.addEventListener("click",i=>{i.stopPropagation();const o=e.classList.toggle("is-open");n.classList.toggle("is-open",o),e.setAttribute("aria-expanded",o),n.setAttribute("aria-hidden",!o)}),n.addEventListener("click",i=>{i.target.closest("[data-page]")&&s()}),document.addEventListener("click",i=>{!e.contains(i.target)&&!n.contains(i.target)&&s()});function s(){e.classList.remove("is-open"),n.classList.remove("is-open"),e.setAttribute("aria-expanded","false"),n.setAttribute("aria-hidden","true")}}function initFeatureTabs(){const e=document.querySelectorAll(".tab-btn"),n=document.querySelectorAll(".tab-panel");e.forEach(s=>{s.addEventListener("click",()=>{const i=s.dataset.tab;e.forEach(c=>c.classList.remove("is-active")),n.forEach(c=>c.classList.remove("is-active")),s.classList.add("is-active");const o=document.getElementById(`panel-${i}`);o&&(o.classList.add("is-active"),document.dispatchEvent(new CustomEvent("shifa:tabchange",{detail:{tab:i}})))})})}function initNavScroll(){const e=document.getElementById("nav");if(!e)return;const n=new IntersectionObserver(([i])=>e.classList.toggle("scrolled",!i.isIntersecting),{rootMargin:"-1px 0px 0px 0px",threshold:0}),s=document.createElement("div");s.style.cssText="position:absolute;top:0;left:0;height:1px;width:1px;pointer-events:none;",document.body.prepend(s),n.observe(s)}function initContactForm(){const e=document.getElementById("contact-form");if(!e)return;const n=e.querySelector(".form-submit");let s=!1;const i=e.querySelector('input[name="_t"]');i&&(i.value=Math.floor(Date.now()/1e3)),e.addEventListener("submit",async o=>{if(o.preventDefault(),s)return;s=!0;const c=e.elements.name.value.trim(),f=e.elements.email.value.trim(),r=e.elements.message.value.trim();if(!c||!f||!r){s=!1,e.reportValidity();return}if(c.length>100||f.length>254||r.length>5e3){s=!1;return}if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f)){s=!1,e.elements.email.setCustomValidity(t("contact.form.error")),e.reportValidity(),e.elements.email.setCustomValidity("");return}n.disabled=!0,n.textContent=t("contact.form.sending");try{const d=await fetch("send-mail.php",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams(new FormData(e)).toString()}),l=await d.json();if(!d.ok||l.error){n.textContent=t("contact.form.error"),n.classList.add("is-error");return}n.textContent=t("contact.form.sent"),n.classList.add("is-sent"),e.reset(),i&&(i.value=Math.floor(Date.now()/1e3))}catch{n.textContent=t("contact.form.error"),n.classList.add("is-error")}finally{setTimeout(()=>{s=!1,n.disabled=!1,n.textContent=t("contact.form.submit"),n.classList.remove("is-sent","is-error")},3e3)}})}function initOfficesMap(){const e=[{id:"map-uz",name:"\u{1F1FA}\u{1F1FF} Shifa Uzbekistan",address:"Istiqbol street 30, Bulakbashi, Andijan",lat:40.7829,lng:72.3442,zoom:15},{id:"map-de",name:"\u{1F1E9}\u{1F1EA} Shifa Germany",address:"Hansastra\xDFe 116, 13088 Berlin",lat:52.5486,lng:13.4468,zoom:15}];var n={},s=!1,i="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",o='&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/">CARTO</a>';function c(d){if(s){d();return}var l=document.createElement("link");l.rel="stylesheet",l.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",l.integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H",l.crossOrigin="anonymous",document.head.appendChild(l);var m=document.createElement("script");m.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js",m.integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH",m.crossOrigin="anonymous",m.onload=function(){s=!0,d()},document.head.appendChild(m)}function f(){if(typeof L>"u"){setTimeout(f,100);return}if(n[e[0].id]){Object.values(n).forEach(function(l){l.invalidateSize()});return}var d=L.divIcon({className:"",html:'<div class="map-marker"></div>',iconSize:[20,20],iconAnchor:[10,10],popupAnchor:[0,-13]});e.forEach(function(l){var m=document.getElementById(l.id);if(m){var y=L.map(m,{zoomControl:!1,scrollWheelZoom:!1,dragging:!1,attributionControl:!0});L.tileLayer(i,{attribution:o,maxZoom:18}).addTo(y),L.marker([l.lat,l.lng],{icon:d}).addTo(y).bindPopup("<strong>"+l.name+"</strong><br>"+l.address),y.setView([l.lat,l.lng],l.zoom),setTimeout(function(){y.invalidateSize()},50),n[l.id]=y}})}function r(){c(function(){setTimeout(f,50)})}document.addEventListener("click",d=>{const l=d.target.closest("[data-page]");l&&l.dataset.page==="contact"&&setTimeout(r,350)}),window.addEventListener("popstate",()=>{location.hash==="#contact"&&r()}),document.getElementById("page-contact").classList.contains("is-active")&&setTimeout(r,100)}function t(e){const n=document.documentElement.dataset.lang||"en";return TRANSLATIONS[n]&&e in TRANSLATIONS[n]?TRANSLATIONS[n][e]:TRANSLATIONS.en&&e in TRANSLATIONS.en?TRANSLATIONS.en[e]:e}var _langLoading={};function loadLang(e,n){if(TRANSLATIONS[e]){n();return}if(_langLoading[e]){_langLoading[e].push(n);return}_langLoading[e]=[n];var s=document.createElement("script");s.src="js/lang/"+e+".js",s.onload=function(){_langLoading[e].forEach(function(i){i()}),delete _langLoading[e]},s.onerror=function(){delete _langLoading[e]},document.head.appendChild(s)}function applyLanguage(e){document.documentElement.lang=e,document.documentElement.dataset.lang=e,document.querySelectorAll("[data-i18n]").forEach(s=>{const i=s.dataset.i18n,o=i in TRANSLATIONS[e]?TRANSLATIONS[e][i]:TRANSLATIONS.en[i];o!==void 0&&(s.innerHTML=o)}),document.querySelectorAll("[data-i18n-placeholder]").forEach(s=>{const i=TRANSLATIONS[e][s.dataset.i18nPlaceholder]||TRANSLATIONS.en[s.dataset.i18nPlaceholder];i!==void 0&&(s.placeholder=i)}),document.querySelectorAll(".lang-btn").forEach(s=>{s.classList.toggle("is-active",s.dataset.lang===e)});const n=document.querySelector('input[name="_lang"]');n&&(n.value=e),localStorage.setItem("shifa-lang",e),document.dispatchEvent(new CustomEvent("shifa:langchange",{detail:{lang:e}}))}function setLanguage(e){if(e==="en"){applyLanguage("en");return}loadLang(e,function(){applyLanguage(e)})}function initI18n(){const e=localStorage.getItem("shifa-lang");e&&e!=="en"?setLanguage(e):e==="en"?applyLanguage("en"):(applyLanguage("en"),fetch("https://api.country.is").then(n=>n.json()).then(n=>{const s=(n.country||"").toUpperCase();var i="en";s==="DE"||s==="AT"||s==="CH"?i="de":s==="UZ"&&(i="ru"),i!=="en"&&setLanguage(i)}).catch(()=>{})),document.addEventListener("click",n=>{const s=n.target.closest("[data-lang]");s&&setLanguage(s.dataset.lang)})}function initScrollReveal(){const e=new IntersectionObserver(i=>{i.forEach(o=>{o.isIntersecting&&(o.target.classList.add("in"),e.unobserve(o.target))})},{threshold:.06,rootMargin:"0px 0px -40px 0px"});document.querySelectorAll("main section:not(.hero)").forEach(i=>{if(!i.classList.contains("anim")){const o=i.getBoundingClientRect();i.classList.add("anim"),o.top<window.innerHeight&&i.classList.add("in")}});function n(i){(i||document).querySelectorAll(".anim:not(.in)").forEach(o=>e.observe(o))}function s(i,o){(i||document).querySelectorAll(".anim.in").forEach(c=>{e.unobserve(c),c.classList.remove("in")}),setTimeout(()=>n(i),o)}n(),document.addEventListener("shifa:pagechange",i=>{const o=document.getElementById(`page-${i.detail.id}`);o&&s(o,120)}),document.addEventListener("shifa:tabchange",i=>{const o=document.getElementById(`panel-${i.detail.tab}`);o&&s(o,80)})}const HERO_ANIMS={product:[{sel:".hero-heading-sub",kf:"heroFadeUp",dur:"0.6s",delay:"0.02s"},{sel:".hero-heading-main",kf:"heroFadeUp",dur:"0.7s",delay:"0.25s"},{sel:".hero-subtitle",kf:"heroFadeUp",dur:"0.6s",delay:"0.50s"},{sel:".hero-btns",kf:"heroFadeUp",dur:"0.6s",delay:"0.62s"},{sel:".hero-hand-img",kf:"heroImageEnter",dur:"2.0s",delay:"0.10s"}],features:[{sel:"#page-features .features-hero .label",kf:"heroBadgePop",dur:"0.65s",delay:"0.08s"},{sel:"#page-features .features-hero .heading-xl",kf:"heroWordReveal",dur:"1.0s",delay:"0.26s"},{sel:"#page-features .tab-toggle",kf:"heroFadeUp",dur:"0.75s",delay:"0.50s"}],pricing:[{sel:"#page-pricing .page-header .label",kf:"heroBadgePop",dur:"0.65s",delay:"0.08s"},{sel:"#page-pricing .page-header .heading-xl",kf:"heroWordReveal",dur:"1.0s",delay:"0.26s"},{sel:"#page-pricing .page-header .body-text",kf:"heroFadeUp",dur:"0.80s",delay:"0.46s"}],contact:[{sel:"#page-contact .page-header .label",kf:"heroBadgePop",dur:"0.65s",delay:"0.08s"},{sel:"#page-contact .page-header .heading-xl",kf:"heroWordReveal",dur:"1.0s",delay:"0.26s"},{sel:"#page-contact .page-header .body-text",kf:"heroFadeUp",dur:"0.80s",delay:"0.46s"}],download:[{sel:"#page-download .download-phone-img",kf:"heroImageEnter",dur:"2.0s",delay:"0.05s"},{sel:"#page-download .download-qr-card",kf:"heroFadeUp",dur:"0.75s",delay:"0.20s"},{sel:"#page-download .download-title",kf:"heroWordReveal",dur:"1.0s",delay:"0.32s"}]};function playHero(e){const n=HERO_ANIMS[e];if(!n)return;const s="cubic-bezier(0.16, 1, 0.3, 1)";if(n.forEach(({sel:i,kf:o,dur:c,delay:f})=>{document.querySelectorAll(i).forEach(r=>{r.style.animation="none",r.offsetHeight,r.style.animation=`${o} ${c} ${s} ${f} both`})}),e==="product"){const i=document.querySelector(".hero-hand-img");i&&setTimeout(()=>enableHandParallax(i),2200)}}function enableHandParallax(e){e.style.opacity="1",e.style.transform="translateY(0)",e.style.animation="",e._parallaxReady=!0}function initHandParallax(){const e=document.querySelector(".hero-hand-img"),n=document.querySelector("#page-product .hero");if(!e||!n)return;let s=!1;window.addEventListener("scroll",()=>{!e._parallaxReady||s||(s=!0,requestAnimationFrame(()=>{if(!document.getElementById("page-product").classList.contains("is-active")){s=!1;return}const o=Math.max(0,Math.min(1,window.scrollY/n.offsetHeight));e.style.transform=`translateY(${o*180}px)`,e.style.opacity=String(Math.max(0,1-o*2.5)),s=!1}))},{passive:!0})}function initHeroAnimations(){initHandParallax(),playHero("product"),document.addEventListener("shifa:pagechange",e=>{const n=document.querySelector(".hero-hand-img");n&&e.detail.id==="product"&&(n._parallaxReady=!1,n.style.opacity="",n.style.transform=""),playHero(e.detail.id)})}function initHandScrollOut(){const e=document.querySelector(".hero-hand-img");if(!e)return;const n=document.querySelector("#page-product .hero");if(!n)return;let s=!1;new IntersectionObserver(([o])=>{document.getElementById("page-product").classList.contains("is-active")&&(!o.isIntersecting&&!s?(s=!0,e.classList.remove("is-floating"),e.classList.add("is-exiting")):o.isIntersecting&&s&&(s=!1,e.classList.remove("is-exiting"),playHero("product")))},{threshold:0,rootMargin:"0px 0px -30% 0px"}).observe(n),document.addEventListener("shifa:pagechange",o=>{o.detail.id!=="product"&&(s=!1,e.classList.remove("is-exiting"))})}function initScrollTo(){document.addEventListener("click",e=>{const n=e.target.closest("[data-scroll-to]");if(!n)return;e.preventDefault();const s=n.dataset.scrollTo,i=document.getElementById(s);i&&i.scrollIntoView({behavior:"smooth",block:"start"})})}function initDarkMode(){const e=[document.getElementById("theme-toggle"),document.getElementById("theme-toggle-drawer")].filter(Boolean);function n(s){document.documentElement.setAttribute("data-theme",s?"dark":"light"),localStorage.setItem("shifa-theme",s?"dark":"light")}e.forEach(s=>{s.addEventListener("click",()=>{const i=document.documentElement.getAttribute("data-theme")==="dark";n(!i)})}),window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",s=>{localStorage.getItem("shifa-theme")||n(s.matches)})}function initCookieBanner(){const e=document.getElementById("cookie-banner");if(!e)return;const n="shifa-cookies";localStorage.getItem(n)||setTimeout(()=>e.classList.add("is-visible"),600);function s(){localStorage.setItem(n,"accepted"),e.classList.remove("is-visible")}function i(){Object.keys(localStorage).forEach(c=>{c!==n&&localStorage.removeItem(c)}),localStorage.setItem(n,"declined"),sessionStorage.clear(),e.classList.remove("is-visible")}document.getElementById("cookie-accept").addEventListener("click",s),document.getElementById("cookie-reject").addEventListener("click",i)}function initAIChat(){const e=document.getElementById("ai-chat-messages");if(!e)return;function n(){return[{from:"user",text:t("ai.widget.msg1.user")},{from:"ai",text:t("ai.widget.msg1.ai")},{from:"user",text:t("ai.widget.msg2.user")},{from:"ai",text:t("ai.widget.msg2.ai")},{from:"user",text:t("ai.widget.msg3.user")},{from:"ai",text:t("ai.widget.msg3.ai")}]}const s=1600,i=2200,o=1100;let c=!1,f=null;function r(a){const u=document.createElement("div");u.className=`chat-msg chat-msg--${a.from}`;const p=document.createElement("div");return p.className="chat-bubble",p.textContent=a.text,u.appendChild(p),u}function d(){const a=document.createElement("div");return a.className="chat-msg chat-msg--ai",a.innerHTML='<div class="chat-bubble chat-typing"><span></span><span></span><span></span></div>',a}function l(){e.scrollTop=e.scrollHeight}function m(a,u){if(u>=a.length){f=setTimeout(()=>{e.innerHTML="",m(n(),0)},3e3);return}const p=a[u];p.from==="user"?f=setTimeout(()=>{e.appendChild(r(p)),l(),m(a,u+1)},u===0?0:o):f=setTimeout(()=>{const h=d();e.appendChild(h),l(),f=setTimeout(()=>{e.removeChild(h),e.appendChild(r(p)),l(),m(a,u+1)},s)},o)}function y(){clearTimeout(f),e.innerHTML="",m(n(),0)}const g=new IntersectionObserver(a=>{a.forEach(u=>{u.isIntersecting&&!c&&(c=!0,g.disconnect(),setTimeout(()=>m(n(),0),i))})},{threshold:.3}),b=e.closest(".ai-chat-widget");b&&g.observe(b),document.addEventListener("shifa:langchange",()=>{c&&y()})}function initBookingWidget(){const e=document.getElementById("booking-widget"),n=document.getElementById("bw-toggle"),s=document.getElementById("bw-cursor");if(!e||!n||!s)return;let i=!1,o=null;function c(u,p){o=setTimeout(p,u)}function f(){const u=e.getBoundingClientRect(),p=n.getBoundingClientRect();return{x:p.left+p.width/2-u.left,y:p.top+p.height/2-u.top}}function r(){clearTimeout(o),n.classList.remove("is-on","is-pulsing"),s.classList.remove("is-visible","is-tapping"),s.style.transition="none";const u=f();s.style.left=u.x+"px",s.style.top=u.y+"px"}function d(){s.style.transition="opacity 0.4s, transform 0.55s cubic-bezier(0.16,1,0.3,1)",s.classList.add("is-visible"),c(700,l)}function l(){s.classList.add("is-tapping"),c(120,m)}function m(){s.classList.remove("is-visible","is-tapping"),n.classList.add("is-on"),n.classList.remove("is-pulsing"),n.offsetHeight,n.classList.add("is-pulsing"),setTimeout(()=>n.classList.remove("is-pulsing"),850),c(2800,y)}function y(){n.classList.remove("is-on","is-pulsing"),c(1400,g)}function g(){r(),c(300,d)}function b(){r(),c(600,d)}const a=new IntersectionObserver(u=>{u.forEach(p=>{p.isIntersecting&&!i&&(i=!0,a.disconnect(),setTimeout(b,900))})},{threshold:.35});a.observe(e)}function initVideoWidget(){const e=document.getElementById("vc-widget"),n=document.getElementById("vc-waiting"),s=document.getElementById("vc-call"),i=document.getElementById("vc-join"),o=document.getElementById("vc-cursor");if(!e||!n||!s||!i||!o)return;let c=!1,f=null;function r(h,v){f=setTimeout(v,h)}function d(){const h=e.getBoundingClientRect(),v=i.getBoundingClientRect();return{x:v.left+v.width/2-h.left,y:v.top+v.height/2-h.top}}function l(){clearTimeout(f),n.classList.add("is-active"),s.classList.remove("is-active"),o.classList.remove("is-visible","is-tapping"),o.style.transition="none";const h=d();o.style.left=h.x+"px",o.style.top=h.y+"px"}function m(){o.style.transition="opacity 0.4s, transform 0.55s cubic-bezier(0.16,1,0.3,1)",o.classList.add("is-visible"),r(700,y)}function y(){o.classList.add("is-tapping"),r(130,g)}function g(){o.classList.remove("is-visible","is-tapping"),n.classList.remove("is-active"),s.classList.add("is-active"),r(3400,b)}function b(){s.classList.remove("is-active"),n.classList.add("is-active"),r(1200,a)}function a(){l(),r(500,m)}function u(){l(),r(1500,m)}const p=new IntersectionObserver(h=>{h.forEach(v=>{v.isIntersecting&&!c&&(c=!0,p.disconnect(),setTimeout(u,1e3))})},{threshold:.3});p.observe(e)}function initDoctorWidget(){const e=document.getElementById("vcd-widget"),n=document.getElementById("vcd-waiting"),s=document.getElementById("vcd-call"),i=document.getElementById("vcd-open"),o=document.getElementById("vcd-cursor");if(!e||!n||!s||!i||!o)return;let c=!1,f=null;function r(h,v){f=setTimeout(v,h)}function d(){const h=e.getBoundingClientRect(),v=i.getBoundingClientRect();return{x:v.left+v.width/2-h.left,y:v.top+v.height/2-h.top}}function l(){clearTimeout(f),n.classList.add("is-active"),s.classList.remove("is-active"),o.classList.remove("is-visible","is-tapping"),o.style.transition="none";const h=d();o.style.left=h.x+"px",o.style.top=h.y+"px"}function m(){o.style.transition="opacity 0.4s, transform 0.55s cubic-bezier(0.16,1,0.3,1)",o.classList.add("is-visible"),r(700,y)}function y(){o.classList.add("is-tapping"),r(130,g)}function g(){o.classList.remove("is-visible","is-tapping"),n.classList.remove("is-active"),s.classList.add("is-active"),r(3400,b)}function b(){s.classList.remove("is-active"),n.classList.add("is-active"),r(1200,a)}function a(){l(),r(500,m)}function u(){l(),r(1500,m)}const p=new IntersectionObserver(h=>{h.forEach(v=>{v.isIntersecting&&!c&&(c=!0,p.disconnect(),setTimeout(u,1e3))})},{threshold:.3});p.observe(e)}function initEhrWidget(e){const n=document.getElementById(e.widgetId);if(!n)return;const s=document.getElementById(e.mainId),i=document.getElementById(e.modalEmptyId),o=document.getElementById(e.modalFilledId),c=document.getElementById(e.uploadBtnId),f=document.getElementById(e.selectBtnId),r=document.getElementById(e.submitBtnId),d=document.getElementById(e.cursorId),l=e.bloodRowId?document.getElementById(e.bloodRowId):null;let m=!1,y=[];function g(x,w){const E=setTimeout(w,x);y.push(E)}function b(){y.forEach(clearTimeout),y=[]}function a(x){const w=x.getBoundingClientRect(),E=n.getBoundingClientRect();d.style.left=w.left+w.width/2-E.left+"px",d.style.top=w.top+w.height/2-E.top+"px"}function u(x,w){a(x),d.classList.add("is-visible"),g(500,()=>{d.classList.add("is-tapping"),g(350,()=>{d.classList.remove("is-tapping"),g(200,w)})})}function p(){b(),d.classList.remove("is-visible","is-tapping"),s.classList.add("is-active"),i.classList.remove("is-active"),o.classList.remove("is-active"),l&&(l.style.display="none")}function h(){a(c),d.classList.add("is-visible"),g(700,v)}function v(){u(c,()=>{s.classList.remove("is-active"),i.classList.add("is-active"),g(800,I)})}function I(){u(f,()=>{i.classList.remove("is-active"),o.classList.add("is-active"),g(900,B)})}function B(){u(r,()=>{o.classList.remove("is-active"),s.classList.add("is-active"),l&&(l.style.display=""),g(1e3,A)})}function A(){d.classList.remove("is-visible"),g(800,h)}function k(){p(),g(1200,h)}const C=new IntersectionObserver(x=>{x.forEach(w=>{w.isIntersecting&&!m&&(m=!0,C.disconnect(),setTimeout(k,800))})},{threshold:.3});C.observe(n)}function initSmrWidget(){const e=document.getElementById("smr-widget");if(!e)return;const n=document.getElementById("smr-notif-1"),s=document.getElementById("smr-notif-2");let i=!1,o=[];function c(a,u){const p=setTimeout(u,a);o.push(p)}function f(a){a.classList.add("is-shown")}function r(a){a.classList.remove("is-shown")}function d(){f(n),c(2800,l)}function l(){r(n),c(700,m)}function m(){f(s),c(2800,y)}function y(){r(s),c(1200,d)}function g(){r(n),r(s),c(1500,d)}const b=new IntersectionObserver(a=>{a.forEach(u=>{u.isIntersecting&&!i&&(i=!0,b.disconnect(),setTimeout(g,800))})},{threshold:.3});b.observe(e)}function initAIReportWidget(){const e=document.getElementById("air-messages");if(!e)return;const n=1400,s=2600,i=800;let o=!1,c=null;function f(a){const u=document.createElement("div");u.className="chat-msg chat-msg--user";const p=document.createElement("div");return p.className="chat-bubble",p.textContent=a,u.appendChild(p),u}function r(){const a=document.createElement("div");return a.className="chat-msg chat-msg--user",a.innerHTML='<div class="chat-bubble chat-file"><div class="chat-file-icon"><svg width="18" height="22" viewBox="0 0 18 22" fill="none"><rect x="0.5" y="0.5" width="17" height="21" rx="2.5" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.6)"/><path d="M3 9h12M3 13h7" stroke="rgba(255,255,255,0.9)" stroke-width="1.5" stroke-linecap="round"/><text x="3" y="7" font-size="4.5" font-weight="700" fill="rgba(255,255,255,0.85)" font-family="sans-serif">PDF</text></svg></div><div class="chat-file-meta"><span class="chat-file-name">'+t("widget.ehr.file.name")+'</span><span class="chat-file-size">2.4 MB \xB7 PDF</span></div></div>',a}function d(){const a=document.createElement("div");return a.className="chat-msg chat-msg--ai",a.innerHTML='<div class="chat-typing-dots"><div class="chat-typing-dot"></div><div class="chat-typing-dot"></div><div class="chat-typing-dot"></div></div>',a}function l(){const a=document.createElement("div");a.className="chat-msg chat-msg--ai";function u(h,v){return'<span class="chat-report-badge chat-report-badge--'+h+'">'+v+"</span>"}function p(h,v,I,B){return'<div class="chat-report-row"><span class="chat-report-label">'+t(h)+'</span><span class="chat-report-val">'+v+"</span>"+u(I,B)+"</div>"}return a.innerHTML='<div class="chat-bubble chat-report"><div class="chat-report-intro">'+t("widget.aireport.ai.intro")+'</div><div class="chat-report-card">'+p("widget.aireport.hgb","13.2 g/dL","ok","\u2713")+p("widget.aireport.iron","68 \xB5g/dL","up","\u2191")+p("widget.aireport.chol","198 mg/dL","warn","\u26A0")+p("widget.aireport.gluc","95 mg/dL","ok","\u2713")+'</div><div class="chat-report-follow">'+t("widget.aireport.ai.follow")+"</div></div>",a}function m(){e.scrollTop=e.scrollHeight}function y(){e.appendChild(f(t("widget.aireport.user1"))),m(),c=setTimeout(()=>{e.appendChild(r()),m(),c=setTimeout(()=>{const a=d();e.appendChild(a),m(),c=setTimeout(()=>{e.removeChild(a),e.appendChild(l()),m(),c=setTimeout(()=>{e.innerHTML="",y()},4200)},s)},i)},750)}const g=document.getElementById("air-widget"),b=new IntersectionObserver(a=>{a.forEach(u=>{u.isIntersecting&&!o&&(o=!0,b.disconnect(),setTimeout(y,1200))})},{threshold:.3});g&&b.observe(g),document.addEventListener("shifa:langchange",()=>{o&&(clearTimeout(c),e.innerHTML="",y())})}function initFeatureChatWidget(){const e=document.getElementById("afc-messages");if(!e)return;function n(){return[{from:"user",text:t("ai.widget.msg1.user")},{from:"ai",text:t("ai.widget.msg1.ai")},{from:"user",text:t("ai.widget.msg2.user")},{from:"ai",text:t("ai.widget.msg2.ai")},{from:"user",text:t("ai.widget.msg3.user")},{from:"ai",text:t("ai.widget.msg3.ai")}]}const s=1600,i=2200,o=1100;let c=!1,f=null;function r(a){const u=document.createElement("div");u.className="chat-msg chat-msg--"+a.from;const p=document.createElement("div");return p.className="chat-bubble",p.textContent=a.text,u.appendChild(p),u}function d(){const a=document.createElement("div");return a.className="chat-msg chat-msg--ai",a.innerHTML='<div class="chat-bubble chat-typing"><span></span><span></span><span></span></div>',a}function l(){e.scrollTop=e.scrollHeight}function m(a,u){if(u>=a.length){f=setTimeout(()=>{e.innerHTML="",m(n(),0)},3e3);return}const p=a[u];p.from==="user"?f=setTimeout(()=>{e.appendChild(r(p)),l(),m(a,u+1)},u===0?0:o):f=setTimeout(()=>{const h=d();e.appendChild(h),l(),f=setTimeout(()=>{e.removeChild(h),e.appendChild(r(p)),l(),m(a,u+1)},s)},o)}function y(){clearTimeout(f),e.innerHTML="",m(n(),0)}const g=document.getElementById("afc-widget"),b=new IntersectionObserver(a=>{a.forEach(u=>{u.isIntersecting&&!c&&(c=!0,b.disconnect(),setTimeout(()=>m(n(),0),i))})},{threshold:.3});g&&b.observe(g),document.addEventListener("shifa:langchange",()=>{c&&y()})}function initPmWidget(){const e=document.getElementById("pm-widget");if(!e)return;const n=document.getElementById("pm-row-0"),s=document.getElementById("pm-row-2"),i=document.getElementById("pm-profile-0"),o=document.getElementById("pm-profile-1"),c=document.getElementById("pm-cursor");let f=!1,r=[];function d(v,I){const B=setTimeout(I,v);r.push(B)}function l(){r.forEach(clearTimeout),r=[]}function m(v){const I=v.getBoundingClientRect(),B=e.getBoundingClientRect();c.style.left=I.left+I.width/2-B.left+"px",c.style.top=I.top+I.height/2-B.top+"px"}function y(v){c.classList.add("is-tapping"),d(350,()=>{c.classList.remove("is-tapping"),d(180,v)})}function g(){l(),c.classList.remove("is-visible","is-tapping"),n.classList.remove("is-selected"),s.classList.remove("is-selected"),i.classList.remove("is-active"),o.classList.remove("is-active")}function b(){m(n),c.classList.add("is-visible"),d(700,()=>{y(()=>{n.classList.add("is-selected"),i.classList.add("is-active"),d(2600,a)})})}function a(){m(s),d(750,()=>{y(()=>{n.classList.remove("is-selected"),i.classList.remove("is-active"),s.classList.add("is-selected"),o.classList.add("is-active"),d(2600,u)})})}function u(){c.classList.remove("is-visible"),d(600,()=>{s.classList.remove("is-selected"),o.classList.remove("is-active"),d(500,b)})}function p(){g(),d(1200,b)}const h=new IntersectionObserver(v=>{v.forEach(I=>{I.isIntersecting&&!f&&(f=!0,h.disconnect(),setTimeout(p,800))})},{threshold:.3});h.observe(e)}function initAnlWidget(){const e=document.getElementById("anl-widget");if(!e)return;const n=document.getElementById("anl-appt-list"),s=document.getElementById("anl-line1"),i=document.getElementById("anl-line2"),o=document.getElementById("anl-kpi-1"),c=document.getElementById("anl-kpi-2"),f=60;let r=[],d=!1;function l(v,I){const B=setTimeout(I,v);r.push(B)}function m(){r.forEach(clearTimeout),r=[]}function y(v,I,B){const A=Date.now();(function k(){const C=Math.min((Date.now()-A)/B,1);v.textContent=Math.round(C*I),C<1&&requestAnimationFrame(k)})()}function g(){m(),s&&(s.style.transition="none",s.style.strokeDashoffset="1000"),i&&(i.style.transition="none",i.style.strokeDashoffset="1000"),o&&(o.textContent="0"),c&&(c.textContent="0"),n&&(n.style.transform="translateY(0)")}function b(){e.offsetHeight,s&&(s.style.transition="",s.style.strokeDashoffset="0"),l(300,()=>{i&&(i.style.transition="",i.style.strokeDashoffset="0")})}function a(){n&&(n.style.transform="translateY(-"+f+"px)"),l(2600,u)}function u(){n&&(n.style.transform="translateY(0)"),l(2200,a)}function p(){g(),l(400,()=>{b(),l(800,()=>{y(o,22,1300),l(180,()=>y(c,13,1100))}),l(3e3,a)})}const h=new IntersectionObserver(v=>{v.forEach(I=>{I.isIntersecting&&!d&&(d=!0,h.disconnect(),setTimeout(p,700))})},{threshold:.3});h.observe(e)}function initCalWidget(){const e=document.getElementById("calw-widget");if(!e)return;const n=document.getElementById("calw-slots"),s=document.getElementById("calw-grid"),i=document.getElementById("calw-date-label"),o=3,c=31,f=[13,14,20],r=3e3,d={13:[{type:"appt",name:"Jasur Karimov",video:!1,time:"09:00 \u2013 09:30",tag:"checkup",av:"JK",color:"#9B59B6"},{type:"free",time:"09:30 \u2013 10:00"},{type:"appt",name:"Gulnora Yusupova",video:!0,time:"10:00 \u2013 10:30",tag:"checkup",av:"GY",color:"#E67E22"},{type:"free",time:"10:30 \u2013 11:00"},{type:"appt",name:"Ulugbek Tursunov",video:!0,time:"12:00 \u2013 12:30",tag:"checkup",av:"UT",color:"#2196F3"},{type:"appt",name:"Dilshoda Rasulova",video:!0,time:"13:00 \u2013 13:30",tag:"checkup",av:"DR",color:"#E91E8C"},{type:"appt",name:"Shavkat Nematov",video:!1,time:"13:30 \u2013 14:00",tag:"checkup",av:"SN",color:"#27AE60"}],14:[{type:"appt",name:"Nodira Akhmedova",video:!0,time:"09:00 \u2013 09:30",tag:"followup",av:"NA",color:"#E91E8C"},{type:"appt",name:"Rustam Jalilov",video:!1,time:"09:30 \u2013 10:00",tag:"checkup",av:"RJ",color:"#27AE60"},{type:"free",time:"10:00 \u2013 11:00"},{type:"appt",name:"Jasur Karimov",video:!1,time:"11:00 \u2013 11:30",tag:"followup",av:"JK",color:"#9B59B6"},{type:"free",time:"11:30 \u2013 13:00"},{type:"appt",name:"Dilshoda Rasulova",video:!0,time:"13:00 \u2013 13:30",tag:"checkup",av:"DR",color:"#E91E8C"}],20:[{type:"free",time:"09:00 \u2013 10:00"},{type:"appt",name:"Shavkat Nematov",video:!1,time:"10:00 \u2013 10:30",tag:"checkup",av:"SN",color:"#27AE60"},{type:"free",time:"10:30 \u2013 12:00"},{type:"appt",name:"Gulnora Yusupova",video:!0,time:"12:00 \u2013 12:30",tag:"followup",av:"GY",color:"#E67E22"},{type:"appt",name:"Ulugbek Tursunov",video:!0,time:"13:00 \u2013 13:30",tag:"checkup",av:"UT",color:"#2196F3"},{type:"free",time:"13:30 \u2013 15:00"}]},l=["January","February","March","April","May","June","July","August","September","October","November","December"];let m=13,y=0,g=null,b=!1,a=!1;function u(){s.innerHTML="";for(let w=0;w<o;w++){const E=document.createElement("span");E.className="calw-day calw-day--empty",s.appendChild(E)}for(let w=1;w<=c;w++){const E=document.createElement("button");E.className="calw-day"+(d[w]?" calw-day--has":""),E.dataset.day=w,E.textContent=w,E.tabIndex=-1,E.addEventListener("click",function(){A(),B(parseInt(this.dataset.day))}),s.appendChild(E)}}function p(w){s.querySelectorAll(".calw-day").forEach(function(E){E.classList.toggle("is-active",parseInt(E.dataset.day)===w)})}function h(){return'<svg width="10" height="8" viewBox="0 0 14 11" fill="none" aria-hidden="true"><rect x="1" y="1" width="8" height="9" rx="1.2" stroke="currentColor" stroke-width="1.3"/><path d="M9 3.5l4-2v7l-4-2" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>'}function v(){return'<svg class="calw-slot-chev" width="6" height="12" viewBox="0 0 6 12" fill="none" aria-hidden="true"><polyline points="1,1 5,6 1,11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'}function I(w){if(!w||!w.length){n.innerHTML='<div style="padding:20px 12px;font-size:10px;color:var(--color-muted)">No appointments</div>';return}n.innerHTML=w.map(function(E){if(E.type==="free")return'<div class="calw-slot"><div class="calw-slot-plus"><svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true"><line x1="7" y1="2" x2="7" y2="12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line x1="2" y1="7" x2="12" y2="7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div><span class="calw-slot-free-label">'+t("widget.cal.free")+'</span><div class="calw-slot-right"><span class="calw-slot-time">'+E.time+"</span></div>"+v()+"</div>";var N=E.video?'<span class="calw-slot-video">'+h()+t("widget.cal.video")+"</span>":'<span class="calw-slot-sub">Tashkent Med Center</span>';return'<div class="calw-slot"><div class="calw-slot-av" style="background:'+E.color+'">'+E.av+'</div><div class="calw-slot-info"><span class="calw-slot-name">'+E.name+"</span>"+N+'</div><div class="calw-slot-right"><span class="calw-slot-time">'+E.time+'</span><span class="calw-slot-tag">'+t(E.tag==="followup"?"widget.cal.followup":"widget.cal.checkup")+"</span></div>"+v()+"</div>"}).join("")}function B(w){m=w,p(w),i.textContent=w+" "+t("widget.cal.month")+" 2025",n.classList.add("is-fading"),setTimeout(function(){I(d[w]||[]),n.classList.remove("is-fading")},180)}function A(){a=!0,clearTimeout(g),g=setTimeout(function(){a=!1,k()},6e3)}function k(){a||(y=(y+1)%f.length,B(f[y]),g=setTimeout(k,r))}function C(){u(),B(f[0]),g=setTimeout(k,r)}document.addEventListener("shifa:langchange",function(){b&&(i.textContent=m+" "+t("widget.cal.month")+" 2025",I(d[m]||[]))});var x=new IntersectionObserver(function(w){w.forEach(function(E){E.isIntersecting&&!b&&(b=!0,x.disconnect(),setTimeout(C,700))})},{threshold:.3});x.observe(e)}function initRxWidget(){var e=document.getElementById("rx-widget");if(!e)return;var n=document.getElementById("rx-new-btn"),s=document.getElementById("rx-modal"),i=document.getElementById("rx-confirm"),o=document.getElementById("rx-cursor"),c=document.getElementById("rx-check-path"),f=document.getElementById("rx-patient-input"),r=document.getElementById("rx-med-input"),d=document.getElementById("rx-dosage-input"),l=document.getElementById("rx-duration-input"),m=document.getElementById("rx-notes-input"),y=document.getElementById("rx-sign-btn"),g=!1,b=[];function a(S,T){var R=setTimeout(T,S);b.push(R)}function u(){b.forEach(clearTimeout),b=[]}function p(S){var T=S.getBoundingClientRect(),R=e.getBoundingClientRect();o.style.left=T.left+T.width/2-R.left+"px",o.style.top=T.top+T.height/2-R.top+"px"}function h(S,T){p(S),o.classList.add("is-visible"),a(500,function(){o.classList.add("is-tapping"),a(350,function(){o.classList.remove("is-tapping"),a(200,T)})})}function v(S,T,R,O){var H=0;S.textContent="";function D(){if(H<T.length){S.textContent+=T[H++];var F=setTimeout(D,R);b.push(F)}else O&&O()}D()}function I(){u(),o.classList.remove("is-visible","is-tapping"),s.classList.remove("is-active"),i.classList.remove("is-active"),c.style.transition="none",c.style.strokeDashoffset="1",f.textContent="",r.textContent="",d.textContent="",l.textContent="",m.textContent=""}function B(){p(n),o.classList.add("is-visible"),a(700,A)}function A(){h(n,function(){s.classList.add("is-active"),a(650,k)})}function k(){v(f,t("widget.rx.pval"),44,function(){a(300,C)})}function C(){v(r,t("widget.rx.mval"),38,function(){a(300,x)})}function x(){d.textContent=t("widget.rx.dval"),l.textContent=t("widget.rx.durval"),a(450,w)}function w(){v(m,t("widget.rx.nval"),40,function(){a(380,E)})}function E(){p(y),a(500,N)}function N(){h(y,function(){s.classList.remove("is-active"),a(320,function(){i.classList.add("is-active"),a(220,function(){c.style.transition="stroke-dashoffset 0.65s cubic-bezier(0.16, 1, 0.3, 1)",c.style.strokeDashoffset="0"}),a(2900,P)})})}function P(){i.classList.remove("is-active"),o.classList.remove("is-visible"),a(900,function(){I(),a(800,B)})}function q(){I(),a(1200,B)}var M=new IntersectionObserver(function(S){S.forEach(function(T){T.isIntersecting&&!g&&(g=!0,M.disconnect(),setTimeout(q,800))})},{threshold:.3});M.observe(e)}
+/*
+ * Shifa marketing site: all page behaviour. Vanilla JS, no build step, no modules.
+ *
+ * Load order (index.html, all `defer`): firebase-config.js, analytics.js (optional; exposes
+ * window.ShifaAnalytics), translations.js (English, the global TRANSLATIONS), main.js.
+ * German, Russian and Uzbek (js/lang/<code>.js) are injected on demand by loadLang().
+ * js/theme-init.js runs before paint and applies the saved theme (and ?theme=).
+ *
+ * Layout of this file:
+ *   1. Helpers ........ $, $$, store, emit/on, track(), small HTML builders
+ *   2. i18n ........... t(), loadLang(), setLanguage(), applyLang(), initLanguage()
+ *   3. Features ....... one init*() per widget. Each returns early when its markup is missing
+ *                       and reacts to the events below instead of being called by others.
+ *   4. Consent + analytics ... initConsent(), initTracking()
+ *   5. Router ......... initRouter(): hash routes, legacy hashes, history, focus, title
+ *   6. Entry point .... main() on DOMContentLoaded
+ *
+ * Events, dispatched on document:
+ *   shifa:langchange  { lang }            after a language has been rendered
+ *   shifa:pagechange  { page, previous }  after a page is shown (previous is null on load)
+ *
+ * QA hooks: ?lang=en|de|ru|uz and ?theme=light|dark (not saved).
+ */
+(() => {
+  'use strict';
+
+  /* ======================= 1. Helpers ======================= */
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+  const root = document.documentElement;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const query = new URLSearchParams(location.search);
+
+  // localStorage can throw (private mode, blocked storage): never let that break the page.
+  const store = {
+    get: key => { try { return localStorage.getItem(key); } catch (_) { return null; } },
+    set: (key, value) => { try { localStorage.setItem(key, value); } catch (_) {} },
+  };
+
+  const emit = (name, detail) => document.dispatchEvent(new CustomEvent(name, { detail }));
+  const on = (name, fn) => document.addEventListener(name, fn);
+
+  // For widgets whose autoplay changes their height: el keeps (min-height) the height of its tallest
+  // state, so the page below never moves. The states are measured on a hidden copy next to el:
+  // apply(copy, k) puts the copy into state k (0 to count - 1); the live element is not touched.
+  // Measured again after a language change, a width change or a web font load (at once when el is
+  // visible, else when its page opens), not on every page visit; never with reduced motion (no
+  // autoplay then).
+  function reserveTallest(el, count, apply) {
+    let stale = true;
+    const measure = () => {
+      if (reduceMotion || !stale || !el.offsetParent) return;
+      stale = false;
+      const probe = el.cloneNode(true);
+      [probe, ...$$('[id]', probe)].forEach(x => x.removeAttribute('id'));
+      probe.setAttribute('aria-hidden', 'true');
+      probe.style.cssText = `position:absolute;visibility:hidden;min-height:0;width:${el.offsetWidth}px`;
+      el.after(probe);
+      let tallest = 0;
+      for (let k = 0; k < count; k++) { apply(probe, k); tallest = Math.max(tallest, probe.offsetHeight); }
+      probe.remove();
+      el.style.minHeight = tallest + 'px';
+    };
+    const invalidate = () => { stale = true; measure(); };
+    let width = innerWidth;
+    addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; invalidate(); } });
+    document.fonts?.addEventListener?.('loadingdone', invalidate);
+    on('shifa:langchange', invalidate);
+    on('shifa:pagechange', measure);
+  }
+
+  // Analytics is optional (blocked, not deployed yet, or broken): every call is guarded.
+  // Only ids and enums go in here, never names, emails or other free text.
+  function track(name, params = {}) {
+    try { window.ShifaAnalytics?.track?.(name, params); } catch (_) {}
+  }
+
+  const CHECK_ICON = '<svg width="20" height="20"><use href="#check"/></svg>';
+
+  // App screenshot inside a phone frame. Only the visible one is exposed to screen readers.
+  // Lazy unless `eager`: initPageImages() loads them when their page opens.
+  const screenImg = (name, visible, altKey, eager = false) =>
+    `<img src="assets/images/screens/${name}.webp" class="${visible ? 'on' : ''}" alt=""` +
+    `${altKey ? ` data-i18n-alt="${altKey}"` : ''}${visible ? '' : ' aria-hidden="true"'}${eager ? '' : ' loading="lazy"'} decoding="async">`;
+
+  // Marks phone screenshots as loaded (.ld): phone.css keeps a screen hidden until then, so one that
+  // arrives late fades in instead of popping in. Capture phase: load events do not bubble.
+  document.addEventListener('load', e => { if (e.target.matches?.('.phone img')) e.target.classList.add('ld'); }, true);
+
+  function showOnly(imgs, index) {
+    imgs.forEach((img, i) => {
+      img.classList.toggle('on', i === index);
+      img.toggleAttribute('aria-hidden', i !== index);
+    });
+  }
+
+  /* ======================= 2. i18n ======================= */
+
+  const LANGS = ['en', 'de', 'ru', 'uz'];
+  const I18N = typeof TRANSLATIONS === 'object' ? TRANSLATIONS : { en: {} };
+  let lang = 'en';
+
+  // Current language, then English, then the key itself.
+  const t = key => I18N[lang]?.[key] ?? I18N.en[key] ?? key;
+  const has = key => key in (I18N[lang] || {}) || key in I18N.en;
+  const flat = key => t(key).replace(/<br\s*\/?>/g, ' ');
+  const flatEnglish = key => (I18N.en[key] ?? key).replace(/<br\s*\/?>/g, ' ');
+  const lines = key => t(key).split(/<br\s*\/?>/);
+
+  // Puts a translated string into an element and keeps it translated on later language changes
+  // (applyLang re-renders every [data-i18n]). Pass no key to clear it.
+  function setText(el, key) {
+    if (key) { el.dataset.i18n = key; el.innerHTML = t(key); }
+    else { delete el.dataset.i18n; el.textContent = ''; }
+  }
+
+  // Injects js/lang/<code>.js once. Resolves true when the table is there, false on failure
+  // or after 5 s, so the caller can fall back to English.
+  const pendingLangs = {};
+  function loadLang(code) {
+    if (I18N[code]) return Promise.resolve(true);
+    if (!LANGS.includes(code)) return Promise.resolve(false);
+    pendingLangs[code] ||= new Promise(resolve => {
+      const script = document.createElement('script');
+      const done = ok => { clearTimeout(timer); if (!ok) delete pendingLangs[code]; resolve(ok); };
+      const timer = setTimeout(() => done(false), 5000);
+      script.src = `js/lang/${code}.js?v=2`; // same ?v= as the script tags in index.html
+      script.onload = () => done(Boolean(I18N[code]));
+      script.onerror = () => { script.remove(); done(false); };
+      document.head.append(script);
+    });
+    return pendingLangs[code];
+  }
+
+  function applyLang(code) {
+    lang = code;
+    root.lang = code;
+    $$('[data-i18n]').forEach(el => {
+      const part = el.dataset.part;
+      el.innerHTML = part === undefined ? t(el.dataset.i18n) : (lines(el.dataset.i18n)[+part] ?? '');
+    });
+    // Headings animate line by line, so each <br>-separated line gets its own span.
+    $$('[data-i18n-lines]').forEach(el => {
+      let ls = lines(el.dataset.i18nLines);
+      if (el.dataset.part !== undefined) ls = [ls[+el.dataset.part] ?? ls[0]];
+      el.innerHTML = ls.map(l => `<span class="ln"><span>${l}</span></span>`).join('');
+    });
+    $$('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+    $$('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', flat(el.dataset.i18nAria)));
+    $$('[data-i18n-alt]').forEach(el => { el.alt = flat(el.dataset.i18nAlt); });
+    $$('button[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === code));
+    emit('shifa:langchange', { lang: code });
+  }
+
+  // The latest request wins: a slow German load cannot override a later click on Russian.
+  let langRequest = 0;
+  async function setLanguage(code, { save = false } = {}) {
+    const ticket = ++langRequest;
+    const ok = await loadLang(code);
+    if (ticket !== langRequest) return;
+    if (ok && save) store.set('shifa-lang', code);
+    applyLang(ok ? code : 'en');
+  }
+
+  // Same mapping as the old site: DACH -> German, Uzbekistan -> Russian, everything else English.
+  // theme-init.js started the lookup (window.shifaCountry). Resolves null when it failed, so the
+  // next visit tries again.
+  async function detectCountryLang() {
+    const country = await (window.shifaCountry || '');
+    if (!country) return null;
+    return ['DE', 'AT', 'CH'].includes(country) ? 'de' : country === 'UZ' ? 'ru' : 'en';
+  }
+
+  // How long the first page may wait for the country lookup and its language table. Later answers
+  // still switch the language, as before.
+  const FIRST_LANG_WAIT_MS = 1000;
+
+  // Default language: ?lang= -> saved choice -> country lookup -> English.
+  async function initLanguage() {
+    on('click', e => {
+      const button = e.target.closest('button[data-lang]');
+      if (!button) return;
+      setLanguage(button.dataset.lang, { save: true });
+      track('language_change', { language: button.dataset.lang });
+    });
+
+    const initial = [query.get('lang'), store.get('shifa-lang')].find(code => LANGS.includes(code));
+    if (initial) return setLanguage(initial);
+
+    // First visit: render the first page in the detected language when the lookup and its table
+    // arrive in time; otherwise English now and the detected language when it arrives.
+    const ticket = langRequest;
+    const detected = detectCountryLang();
+    const early = await Promise.race([
+      detected.then(code => code && loadLang(code).then(ok => ok && code)),
+      new Promise(resolve => setTimeout(resolve, FIRST_LANG_WAIT_MS)),
+    ]);
+    if (ticket !== langRequest) return; // the visitor already picked a language
+    if (early) { store.set('shifa-lang', early); applyLang(early); return; }
+    applyLang('en');
+    detected.then(code => {
+      if (code && ticket === langRequest) setLanguage(code, { save: true });
+    });
+  }
+
+  /* ======================= 3. Features ======================= */
+
+  function initTheme() {
+    // index.html has a light and a dark <meta name="theme-color"> chosen by the OS setting. A forced
+    // theme (saved, ?theme= or the toggle) gives both its canvas colour, so the forced one wins.
+    const syncThemeColor = () => {
+      if (!root.dataset.theme) return;
+      const canvas = getComputedStyle(root).getPropertyValue('--canvas').trim();
+      $$('meta[name=theme-color]').forEach(meta => { meta.content = canvas; });
+    };
+    syncThemeColor();
+    const button = $('#theme-toggle');
+    if (!button) return;
+    button.addEventListener('click', () => {
+      const current = root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      const next = current === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = next;
+      syncThemeColor();
+      store.set('shifa-theme', next);
+      track('theme_change', { theme: next });
+    });
+  }
+
+  // Hero phone: cycles through real app screens. The home hero's first screen is preloaded by
+  // index.html and stays eager.
+  function initPhones() {
+    $$('.phone[data-cycle]').forEach(phone => {
+      const names = phone.dataset.cycle.split(',');
+      const eagerFirst = Boolean(phone.closest('#p-home .hero'));
+      phone.innerHTML = `<span class="frame"><span class="scr">${names.map((n, i) => screenImg(n, i === 0, phone.dataset.altKey, eagerFirst && i === 0)).join('')}</span></span>`;
+      if (names.length < 2 || reduceMotion) return;
+      const imgs = $$('img', phone);
+      let index = 0;
+      setInterval(() => {
+        if (!phone.offsetParent) return; // page not visible
+        index = (index + 1) % imgs.length;
+        showOnly(imgs, index);
+      }, 3200);
+    });
+  }
+
+  /* ---------- feature showcase (Patients and Doctors pages) ---------- */
+
+  // [feature id (translation key part and analytics value), screenshot]
+  const SHOWCASES = {
+    p: { audience: 'patients', phoneClass: '', altKey: 'a11y.screen.patient',
+      items: [['booking', 'p-book'], ['video', 'p-video'], ['records', 'p-docs'], ['chat', 'p-ai'], ['reminders', 'p-remind'], ['aireports', 'p-report']] },
+    d: { audience: 'doctors', phoneClass: ' is-doc', altKey: 'a11y.screen.doctor',
+      items: [['patients', 'd-patients'], ['analytics', 'd-analytics'], ['prescription', 'd-rx'], ['video', 'd-video'], ['ehr', 'd-ehr'], ['calendar', 'd-cal']] },
+  };
+  const AUTOPLAY_MS = 5000;
+  // Large screens pin the showcase and let scrolling pick the tab (matches site.css).
+  const PINNED_QUERY = matchMedia('(min-width:1101px) and (min-height:700px)');
+
+  function initShowcases() {
+    Object.entries(SHOWCASES).forEach(([key, set]) => initShowcase(key, set));
+  }
+
+  function initShowcase(key, set) {
+    const el = $('#show-' + key);
+    if (!el) return;
+    const keyOf = (i, field) => `${set.audience}.${set.items[i][0]}.${field}`;
+    const tabId = i => `tab-${key}-${i}`;
+    const panelId = `panel-${key}`;
+
+    el.innerHTML =
+      `<div class="tabs" role="tablist">${set.items.map((_, i) =>
+        `<button type="button" role="tab" id="${tabId(i)}" aria-controls="${panelId}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}"></button>`).join('')}</div>
+      <div class="show-stage"><div class="disc"></div><div class="phone${set.phoneClass}"><span class="frame"><span class="scr">${set.items.map((it, i) => screenImg(it[1], i === 0)).join('')}</span></span></div></div>
+      <div class="show-copy" role="tabpanel" id="${panelId}" aria-labelledby="${tabId(0)}" tabindex="0"></div>`;
+
+    const tablist = $('.tabs', el), tabs = $$('[role=tab]', el), imgs = $$('img', el), copy = $('.show-copy', el);
+    const blk = el.closest('.blk');
+    let current = 0, timer = 0, userPicked = false, pinned = false;
+
+    // Every tab's copy is rendered (per language) into the same grid cell and only the current one
+    // (.on) is visible, so the panel keeps the height of the longest and the page below does not jump.
+    const showCopy = () => [...copy.children].forEach((c, i) => c.classList.toggle('on', i === current));
+    const fillCopy = () => {
+      copy.innerHTML = set.items.map((_, i) => {
+        const bullets = ['b1', 'b2', 'b3'].filter(b => has(keyOf(i, b)));
+        return `<div><h3>${flat(keyOf(i, 'heading'))}</h3><ul>${bullets.map(b => `<li>${CHECK_ICON}<span>${t(keyOf(i, b))}</span></li>`).join('')}</ul></div>`;
+      }).join('');
+      showCopy();
+    };
+    const relabel = () => {
+      tablist.setAttribute('aria-label', t('ai.' + set.audience));
+      tabs.forEach((tab, i) => {
+        const label = flat(keyOf(i, 'label'));
+        tab.textContent = label;
+        imgs[i].alt = t(set.altKey).replace('{f}', label);
+      });
+      fillCopy();
+    };
+
+    const stop = () => { clearTimeout(timer); tabs.forEach(tab => tab.classList.remove('run')); };
+    // Autoplay: the active tab's bar fills, then the next tab opens. Off after a user pick,
+    // while pinned (scroll drives it), with reduced motion, or when the page is hidden.
+    const arm = () => {
+      stop();
+      if (reduceMotion || userPicked || pinned || !el.offsetParent) return;
+      void tabs[current].offsetWidth; // restart the CSS fill animation
+      tabs[current].classList.add('run');
+      timer = setTimeout(() => select((current + 1) % tabs.length), AUTOPLAY_MS);
+    };
+    const select = i => {
+      current = i;
+      tabs.forEach((tab, j) => { tab.setAttribute('aria-selected', j === i); tab.tabIndex = j === i ? 0 : -1; });
+      copy.setAttribute('aria-labelledby', tabId(i));
+      showOnly(imgs, i);
+      copy.classList.add('swap');
+      setTimeout(() => { showCopy(); copy.classList.remove('swap'); }, reduceMotion ? 0 : 180);
+      if (innerWidth < 1000 && el.offsetParent) tablist.scrollTo({ left: tabs[i].offsetLeft - 20, behavior: 'smooth' });
+      arm();
+    };
+
+    // Pinned mode: the block is tall and sticky; scroll progress through it picks the tab.
+    const scrollSpan = () => blk.offsetHeight - innerHeight;
+    const scrollToTab = i => scrollTo({ top: blk.getBoundingClientRect().top + scrollY + scrollSpan() * (i + 0.5) / tabs.length, behavior: 'smooth' });
+    let ticking = false;
+    addEventListener('scroll', () => {
+      if (!pinned || ticking || !el.offsetParent) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        if (scrollSpan() <= 0) return;
+        const progress = Math.min(0.999, Math.max(0, -blk.getBoundingClientRect().top / scrollSpan()));
+        const i = Math.floor(progress * tabs.length);
+        if (i !== current) select(i);
+      });
+    }, { passive: true });
+    const updateMode = () => {
+      pinned = Boolean(blk) && !reduceMotion && PINNED_QUERY.matches;
+      blk?.classList.toggle('scrolly', pinned);
+      arm();
+    };
+    PINNED_QUERY.addEventListener('change', updateMode);
+    updateMode();
+
+    const choose = i => {
+      userPicked = true;
+      select(i);
+      if (pinned) scrollToTab(i);
+      track('feature_select', { audience: set.audience, feature: set.items[i][0] });
+    };
+    tablist.addEventListener('click', e => {
+      const tab = e.target.closest('[role=tab]');
+      if (tab) choose(tabs.indexOf(tab));
+    });
+    // Arrow keys, Home and End move between tabs (automatic activation).
+    tablist.addEventListener('keydown', e => {
+      const i = tabs.indexOf(e.target.closest('[role=tab]'));
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      const next = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : step ? (i + step + tabs.length) % tabs.length : -1;
+      if (i < 0 || next < 0) return;
+      e.preventDefault();
+      choose(next);
+      tabs[next].focus();
+    });
+
+    on('shifa:langchange', relabel);
+    on('shifa:pagechange', e => (e.detail.page === set.audience ? arm() : stop()));
+  }
+
+  /* ---------- pricing tickets and testimonials (rendered from the tables) ---------- */
+
+  const PLANS = [
+    { id: 'basic', features: 5 },
+    { id: 'pro', features: 9, className: ' pro', badge: true },
+    { id: 'enterprise', features: 9, banner: true, custom: true },
+  ];
+
+  function initPricing() {
+    const el = $('#tickets');
+    if (!el) return;
+    // English writes "$39"; de/ru/uz write "36 €". ru/uz keep the currency inside the amount
+    // and leave the currency key empty, so join only the parts that exist.
+    const price = id => {
+      const amount = t(`pricing.${id}.amount`).trim(), currency = t(`pricing.${id}.currency`).trim();
+      const value = lang === 'en' ? currency + amount : [amount, currency].filter(Boolean).join(' ');
+      return `${value}<small>${t(`pricing.${id}.period`)}</small>`;
+    };
+    const ticket = plan => {
+      const k = field => `pricing.${plan.id}.${field}`;
+      const name = t(k('name')) + (plan.badge ? ` <span class="pill">${t(k('badge'))}</span>` : '');
+      const banner = plan.banner ? `<p class="soft" style="max-width:44em">${t(k('banner'))}</p>` : '';
+      const features = Array.from({ length: plan.features }, (_, i) => `<li>${CHECK_ICON}<span>${t(k('f' + (i + 1)))}</span></li>`).join('');
+      return `<article class="ticket${plan.className || ''}" data-r><div class="main"><h3>${name}</h3>${banner}<ul>${features}</ul></div>` +
+        `<div class="stub"><p class="price">${plan.custom ? t(k('amount')) : price(plan.id)}</p>` +
+        `<a class="btn" href="#contact" data-go="about" data-scroll="contact" data-track="get_started_${plan.id}">${t(k('cta'))}</a></div></article>`;
+    };
+    on('shifa:langchange', () => { el.innerHTML = PLANS.map(ticket).join(''); });
+  }
+
+  const CLINIC_LOGOS = ['dr_mamurov', 'bellodente', 'billur_dent', 'safina_dent'];
+
+  function initQuotes() {
+    const el = $('#quotes');
+    if (!el) return;
+    on('shifa:langchange', () => {
+      el.innerHTML = CLINIC_LOGOS.map((logo, i) => {
+        const k = field => `testimonials.q${i + 1}.${field}`;
+        return `<figure class="quote" data-r><blockquote>${t(k('text'))}</blockquote><figcaption>` +
+          `<img src="assets/images/clinics/${logo}.webp" width="200" height="200" loading="lazy" alt="">` +
+          `<span><b>${t(k('name'))}</b><span class="soft">${t(k('clinic'))}</span></span></figcaption></figure>`;
+      }).join('');
+    });
+  }
+
+  /* ---------- live booking demo (home) ---------- */
+
+  const SLOTS = ['09:30', '10:30', '11:00', '11:30', '13:00', '13:30', '14:00', '14:30'];
+  // [time, patient, visit type, reason key, status key]
+  const BOOKED_ROWS = [
+    ['09:10', 'Jasur Karimov', 'clinic', 'r1', 'now'],
+    ['10:00', 'Malika Yusupova', 'video', 'r2', 'confirmed'],
+    ['12:00', 'Shahlo Mirzayeva', 'clinic', 'r3', 'confirmed'],
+    ['16:00', 'Otabek Qodirov', 'clinic', 'r4', 'confirmed'],
+  ];
+  const CONFIRM_DELAY_MS = 1400;
+
+  function initBookingDemo() {
+    const rowsEl = $('#rows'), slotsEl = $('#slots'), note = $('#patient-note'), kpi = $('#kpi-visits');
+    if (!rowsEl || !slotsEl || !note) return;
+    const typeButtons = { clinic: $('#type-clinic'), video: $('#type-video') };
+    let booking = null, visitType = 'clinic', confirmTimer = 0;
+
+    const renderRows = () => {
+      const rows = booking ? [...BOOKED_ROWS, booking].sort((a, b) => a[0].localeCompare(b[0])) : BOOKED_ROWS;
+      rowsEl.innerHTML = rows.map(r => {
+        const isNew = r === booking;
+        return `<div class="row${isNew ? ' new' : ''}" style="view-transition-name:${isNew ? 'newrow' : 'r' + r[0].replace(':', '')}">` +
+          `<time>${r[0]}</time><div><b>${r[1]}</b><span class="d">${t('demo.' + r[2])} · ${t('demo.' + r[3])}</span></div>` +
+          `<span class="tag">${t('demo.' + r[4])}</span></div>`;
+      }).join('');
+      if (kpi) kpi.textContent = rows.length;
+      note.textContent = booking ? t('demo.booked').replace('{t}', booking[0]) : t('demo.pick');
+    };
+    // Animate the new row in place; data-vt=inpage turns off the page-level transition styles.
+    const withTransition = fn => (document.startViewTransition && !reduceMotion ? document.startViewTransition(fn) : fn());
+
+    slotsEl.innerHTML = SLOTS.map(s => `<button type="button" id="slot-${s.replace(':', '')}" aria-pressed="false">${s}</button>`).join('');
+    slotsEl.addEventListener('click', e => {
+      const slot = e.target.closest('button');
+      if (!slot) return;
+      clearTimeout(confirmTimer);
+      booking = [slot.textContent, 'Malika Rahimova', visitType, 'new', 'requested'];
+      $$('button', slotsEl).forEach(b => b.setAttribute('aria-pressed', b === slot));
+      root.dataset.vt = 'inpage';
+      withTransition(renderRows);
+      confirmTimer = setTimeout(() => { booking[4] = 'confirmed'; renderRows(); }, CONFIRM_DELAY_MS);
+      track('booking_demo_slot', { visit_type: visitType });
+    });
+    Object.entries(typeButtons).forEach(([type, button]) => button?.addEventListener('click', () => {
+      visitType = type;
+      Object.values(typeButtons).forEach(b => b?.setAttribute('aria-pressed', b === button));
+      if (booking) { booking[2] = type; renderRows(); }
+    }));
+    on('shifa:langchange', renderRows);
+  }
+
+  /* ---------- Shifa AI chat (home): cycles the three examples ---------- */
+
+  function initChat() {
+    const box = $('#chat'), question = $('#chat-q'), answer = $('#chat-a');
+    if (!box || !question || !answer) return;
+    let n = 1, dotsTimer = 0, wordTimer = 0, loop = 0;
+
+    const play = animate => {
+      clearTimeout(dotsTimer);
+      clearInterval(wordTimer);
+      question.textContent = t(`ai.widget.msg${n}.user`);
+      const words = t(`ai.widget.msg${n}.ai`).split(' ').map(w => `<span class="w${animate ? '' : ' on'}">${w}</span>`).join(' ');
+      if (!animate) { answer.innerHTML = words; return; }
+      answer.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>';
+      dotsTimer = setTimeout(() => {
+        answer.innerHTML = words;
+        const spans = $$('.w', answer);
+        let i = 0;
+        wordTimer = setInterval(() => (i < spans.length ? spans[i++].classList.add('on') : clearInterval(wordTimer)), 40);
+      }, 900);
+    };
+    const start = () => {
+      if (loop || reduceMotion) return;
+      play(true);
+      loop = setInterval(() => {
+        if (!answer.offsetParent) return;
+        n = n % 3 + 1;
+        play(true);
+      }, 9000);
+    };
+
+    // The examples differ in length: the box keeps the height of the longest, so the typing and the
+    // next example grow the bubble inside the box instead of moving everything below it.
+    reserveTallest(box, 3, (probe, k) => {
+      const [q, a] = $$('.bub', probe);
+      q.textContent = t(`ai.widget.msg${k + 1}.user`);
+      a.innerHTML = t(`ai.widget.msg${k + 1}.ai`);
+    });
+
+    on('shifa:langchange', () => play(false));
+    if (reduceMotion || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(entries => {
+      if (!entries.some(e => e.isIntersecting)) return;
+      io.disconnect();
+      start();
+    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.06 });
+    io.observe(box.closest('.blk') || box);
+  }
+
+  /* ---------- Future page: twin hotspots, proposal buttons, the loop ---------- */
+
+  function initTwinHotspots() {
+    const twin = $('#twin');
+    if (!twin || reduceMotion) return;
+    const dots = $$('.dot', twin), hots = $$('.hot', twin);
+    let index = 0;
+    setInterval(() => {
+      if (!twin.offsetParent) return;
+      index = (index + 1) % hots.length;
+      dots.forEach((d, i) => d.classList.toggle('on', i === index));
+      hots.forEach((h, i) => h.classList.toggle('on', i === index));
+    }, 2400);
+  }
+
+  function initProposal() {
+    const status = $('#prop-status');
+    if (!status) return;
+    $$('.prop-btns button').forEach(button => button.addEventListener('click', () => {
+      setText(status, button.dataset.s);
+      track('twin_proposal', { action: button.id.replace('prop-', '') });
+    }));
+  }
+
+  function initCycle() {
+    const ring = $('#ring'), steps = $$('#loop li');
+    if (!ring || !steps.length) return;
+    const nodes = $$('.node', ring);
+    let index = 0, holdUntil = 0;
+    const setStep = i => {
+      index = i;
+      steps.forEach((li, k) => {
+        li.classList.toggle('on', k === i);
+        const button = $('button', li);
+        if (k === i) button?.setAttribute('aria-current', 'step'); else button?.removeAttribute('aria-current');
+      });
+      nodes.forEach((node, k) => { node.classList.toggle('on', k === i); node.classList.toggle('done', k < i); });
+      ring.style.setProperty('--p', (i + 1) / steps.length);
+    };
+    // A click holds the chosen step for 12 s before autoplay continues.
+    [...steps, ...nodes].forEach((el, k) => el.addEventListener('click', () => {
+      holdUntil = Date.now() + 12000;
+      setStep(k % steps.length);
+    }));
+    setStep(0);
+    if (reduceMotion) return;
+    // Only the current step is open and the texts differ in length: the list keeps its height with
+    // the longest step open, so autoplay does not move the blocks below. No transition on the copy.
+    reserveTallest(steps[0].parentElement, steps.length, (probe, k) => [...probe.children].forEach((li, j) => {
+      li.classList.toggle('on', j === k);
+      $$('span', li).forEach(span => { span.style.transition = 'none'; });
+    }));
+    setInterval(() => {
+      if (ring.offsetParent && Date.now() > holdUntil) setStep((index + 1) % steps.length);
+    }, 3600);
+  }
+
+  /* ---------- legal pages (Privacy) rendered from privacy.* keys ---------- */
+
+  function initLegal() {
+    const doc = $('#legal-doc'), toc = $('#legal-toc');
+    if (!doc || !toc) return;
+    const render = () => {
+      const sections = [], links = [];
+      for (let n = 1; n <= 20; n++) {
+        const get = field => (has(`privacy.s${n}.${field}`) ? t(`privacy.s${n}.${field}`) : '');
+        const heading = get('heading');
+        if (!heading) continue;
+        const body = get('body'), intro = get('intro'), items = get('items'), outro = get('outro');
+        links.push(`<a href="#privacy" data-anchor="pv-${n}">${heading}</a>`);
+        sections.push(`<section id="pv-${n}"><h2>${heading}</h2>` +
+          (intro && `<p>${intro}</p>`) +
+          (body && (/<(p|h3|ul)[ >]/.test(body) ? body : `<p>${body}</p>`)) +
+          (items && `<ul>${items}</ul>`) +
+          (outro && `<p>${outro}</p>`) + '</section>');
+      }
+      doc.innerHTML = `<p class="lede">${t('privacy.lead')}</p>` + sections.join('');
+      toc.innerHTML = links.join('');
+    };
+    on('shifa:langchange', render);
+    // Contents links scroll within the page instead of routing.
+    toc.addEventListener('click', e => {
+      const link = e.target.closest('[data-anchor]');
+      if (!link) return;
+      e.preventDefault();
+      $$('a', toc).forEach(a => a.classList.toggle('on', a === link));
+      document.getElementById(link.dataset.anchor)?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
+  }
+
+  /* ---------- contact form -> send-mail.php ---------- */
+
+  // Keep in sync with the maxlength attributes in index.html and the checks in send-mail.php.
+  const FORM_LIMITS = { name: 100, email: 254, message: 5000 };
+  const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const BUTTON_RESET_MS = 3000;
+
+  function initContactForm() {
+    const form = $('#contact-form');
+    if (!form) return;
+    const button = $('button[type=submit]', form), message = $('#form-msg');
+    const { _t: loadedAt, _lang: langField } = form.elements;
+    let busy = false;
+
+    // send-mail.php rejects submissions made less than 3 s after this (seconds, like PHP time()).
+    const stamp = () => { loadedAt.value = Math.floor(Date.now() / 1000); };
+    const showMessage = (key, isError) => { setText(message, key); message.classList.toggle('is-error', Boolean(isError)); };
+    stamp();
+
+    form.addEventListener('input', e => e.target.removeAttribute('aria-invalid'));
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (busy) return;
+
+      const fields = Object.keys(FORM_LIMITS).map(name => form.elements[name]);
+      const invalid = fields.filter(field => {
+        const value = field.value.trim();
+        return !value || value.length > FORM_LIMITS[field.name] || (field.name === 'email' && !EMAIL_PATTERN.test(value));
+      });
+      fields.forEach(field => (invalid.includes(field) ? field.setAttribute('aria-invalid', 'true') : field.removeAttribute('aria-invalid')));
+      if (invalid.length) {
+        showMessage('contact.form.invalid', true);
+        invalid[0].focus();
+        track('contact_form_submit', { result: 'invalid' });
+        return;
+      }
+
+      busy = true;
+      button.disabled = true;
+      setText(button, 'contact.form.sending');
+      showMessage(null);
+      let result = 'error';
+      try {
+        // Sends exactly name, email, message, company_url (honeypot), _t and _lang: the PHP
+        // rejects any other field.
+        const res = await fetch('send-mail.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams(new FormData(form)).toString(),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success) result = 'sent';
+      } catch (_) { /* network error: result stays 'error' */ }
+
+      track('contact_form_submit', { result });
+      button.classList.toggle('is-error', result === 'error');
+      setText(button, `contact.form.${result}`);
+      showMessage(`contact.form.${result}`, result === 'error');
+      if (result === 'sent') { form.reset(); stamp(); }
+      setTimeout(() => {
+        busy = false;
+        button.disabled = false;
+        button.classList.remove('is-error');
+        setText(button, 'contact.form.submit');
+      }, BUTTON_RESET_MS);
+    });
+    on('shifa:langchange', e => { langField.value = e.detail.lang; });
+  }
+
+  /* ---------- "next page" bands and pointer tilt ---------- */
+
+  const NAV_LABEL_KEYS = { home: 'nav.product', patients: 'ai.patients', doctors: 'ai.doctors', future: 'nav.future', pricing: 'nav.pricing', about: 'nav.contact' };
+  const PAGE_SEQUENCE = ['home', 'patients', 'doctors', 'future', 'pricing', 'about'];
+
+  // Each main page ends with a big link to the next one. Inserted before the first
+  // language render so [data-i18n] fills them.
+  function initNextBands() {
+    PAGE_SEQUENCE.forEach((id, i) => {
+      const next = PAGE_SEQUENCE[(i + 1) % PAGE_SEQUENCE.length];
+      $('#p-' + id)?.insertAdjacentHTML('beforeend',
+        `<a class="next" href="#${next}" data-go="${next}" data-track="next_page_${next}"><span class="wrap" style="display:block">` +
+        `<small data-i18n="nav.next"></small><b><span data-i18n="${NAV_LABEL_KEYS[next]}"></span><svg aria-hidden="true"><use href="#arrow"/></svg></b></span></a>`);
+    });
+  }
+
+  function initTilt() {
+    if (reduceMotion || !matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+    $$('.hero-art,.show-stage').forEach(stage => {
+      stage.addEventListener('pointermove', e => {
+        const frame = $('.frame', stage);
+        if (!frame) return;
+        const r = stage.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+        frame.style.transform = `perspective(900px) rotateY(${x * 14}deg) rotateX(${-y * 10}deg)`;
+      });
+      stage.addEventListener('pointerleave', () => {
+        const frame = $('.frame', stage);
+        if (frame) frame.style.transform = '';
+      });
+    });
+  }
+
+  /* ---------- images: hidden pages load theirs only when they open ---------- */
+
+  // Every <img> inside a page is rendered with loading="lazy", so the images of hidden pages
+  // (display: none) are not fetched. When a page opens, all of its images switch to eager and load
+  // at once: a showcase must have every screenshot before the visitor switches tabs.
+  function initPageImages() {
+    on('shifa:pagechange', e => {
+      $$('img[loading=lazy]', $('#p-' + e.detail.page)).forEach(img => { img.loading = 'eager'; });
+    });
+  }
+
+  /* ---------- entrance animations: blocks get .in when they scroll into view ---------- */
+
+  function initEntrances() {
+    const io = 'IntersectionObserver' in window && !reduceMotion
+      ? new IntersectionObserver(entries => entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }), { rootMargin: '0px 0px -10% 0px', threshold: 0.06 })
+      : null;
+    // Replayed on every visit to a page.
+    on('shifa:pagechange', e => {
+      $$('.blk', $('#p-' + e.detail.page)).forEach(blk => {
+        $$('[data-r]', blk).forEach((el, i) => el.style.setProperty('--i', Math.min(i, 6)));
+        if (io) { blk.classList.remove('in'); io.observe(blk); } else blk.classList.add('in');
+      });
+    });
+  }
+
+  /* ======================= 4. Consent + analytics ======================= */
+
+  // Bottom sheet asking for analytics consent. Shown when no decision is stored; the footer
+  // "Cookie settings" link always reopens it. ShifaAnalytics owns the decision (it stores
+  // shifa-cookies = 'granted' | 'denied' and treats DNT/GPC as declined). Only when analytics.js
+  // is missing does this function read and write that key itself, with the same values.
+  // Legacy values: 'declined' counts as a decision, 'accepted' (old notice button) does not.
+  const CONSENT_DECIDED = ['granted', 'denied', 'declined'];
+
+  function initConsent() {
+    const sheet = $('#consent');
+    if (!sheet) return;
+    let opener = null;
+
+    const analytics = () => window.ShifaAnalytics;
+    const hasDecision = () => {
+      try {
+        if (analytics()?.hasDecision) return Boolean(analytics().hasDecision());
+      } catch (_) {}
+      return CONSENT_DECIDED.includes(store.get('shifa-cookies'));
+    };
+    const open = from => {
+      opener = from || null;
+      sheet.hidden = false;
+      if (opener) $('[data-consent]', sheet).focus(); // reopened on purpose: move focus in
+    };
+    const close = () => {
+      // Opened by itself: focus would be lost with the hidden button, so hand it to the page heading.
+      const next = opener || (sheet.contains(document.activeElement) ? $('.page.is-active h1') : null);
+      sheet.hidden = true;
+      next?.focus({ preventScroll: true });
+      opener = null;
+    };
+
+    sheet.addEventListener('click', e => {
+      const choice = e.target.closest('[data-consent]');
+      if (!choice) return;
+      const granted = choice.dataset.consent === 'granted';
+      if (analytics()?.setConsent) {
+        try { analytics().setConsent(granted); } catch (_) {}
+      } else {
+        store.set('shifa-cookies', granted ? 'granted' : 'denied');
+      }
+      close();
+    });
+    sheet.addEventListener('keydown', e => { if (e.key === 'Escape' && hasDecision()) close(); });
+    on('click', e => {
+      const link = e.target.closest('[data-consent-open]');
+      if (link) open(link);
+    });
+    if (!hasDecision()) setTimeout(open, 600);
+  }
+
+  // page_view on every route change (including the first) and one delegated listener for
+  // [data-track] CTAs. Registered before the router so a CTA that navigates reports the page it
+  // was clicked on. page_title is the English title, so reports do not split by language.
+  function initTracking() {
+    let page = null;
+    on('click', e => {
+      const el = e.target.closest('[data-track]');
+      if (el) track('cta_click', { cta: el.dataset.track, page_id: page });
+    });
+    on('shifa:pagechange', e => {
+      page = e.detail.page;
+      track('page_view', { page_id: page, page_title: pageTitle(page, flatEnglish), language: lang });
+    });
+  }
+
+  /* ======================= 5. Router ======================= */
+
+  const PAGES = ['home', 'patients', 'doctors', 'future', 'pricing', 'about', 'privacy', 'delete-account'];
+  // Hashes of the old site. #delete-account is registered with Google Play and must keep working.
+  const LEGACY_HASHES = {
+    product: { page: 'home' },
+    features: { page: 'patients' },
+    contact: { page: 'about', anchor: 'contact' },
+    download: { page: 'home', anchor: 'download' },
+  };
+  const TITLE_KEYS = { ...NAV_LABEL_KEYS, privacy: 'footer.legal.privacy', 'delete-account': 'footer.legal.deletion' };
+
+  // translate: flat (current language) for document.title, flatEnglish for analytics.
+  // A page without a title key gets the home title.
+  function pageTitle(page, translate) {
+    return page !== 'home' && Object.hasOwn(TITLE_KEYS, page) ? `${translate(TITLE_KEYS[page])} – SHIFA` : translate('meta.title.home');
+  }
+
+  // Own properties only: '#constructor' or '#__proto__' must not match Object.prototype.
+  // Anything that does not end on a known page is null (the caller shows home).
+  const resolveHash = hash => {
+    const id = hash.replace(/^#/, '');
+    const route = PAGES.includes(id) ? { page: id } : Object.hasOwn(LEGACY_HASHES, id) ? LEGACY_HASHES[id] : null;
+    return route && PAGES.includes(route.page) ? route : null;
+  };
+
+  function initRouter() {
+    let current = null;
+    const behavior = reduceMotion ? 'auto' : 'smooth';
+
+    const updateTitle = () => {
+      if (current) document.title = pageTitle(current, flat);
+    };
+    const focusHeading = (container, preventScroll = true) => {
+      const heading = container && $('h1, h2', container);
+      if (!heading) return;
+      if (!heading.hasAttribute('tabindex')) heading.tabIndex = -1;
+      heading.focus({ preventScroll });
+    };
+    const scrollToAnchor = (anchor, smooth) => {
+      const target = anchor && document.getElementById(anchor);
+      if (target) target.scrollIntoView({ behavior: smooth ? behavior : 'auto' });
+      else window.scrollTo({ top: 0, behavior: smooth ? behavior : 'auto' });
+      return target;
+    };
+
+    // On narrow screens the nav scrolls sideways: keep the current page's pill centred. After a view
+    // transition, not inside it: a row scrolled between the two snapshots cross-fades into a double
+    // image of the links, and the pill would slide to where its link was before the scroll.
+    const centrePill = () => {
+      const links = $('.links'), active = $('.links a[aria-current]');
+      // offsetLeft of both: they share an offsetParent, whichever ancestor that is.
+      if (links && active && links.scrollWidth > links.clientWidth) links.scrollLeft = active.offsetLeft - links.offsetLeft - links.clientWidth / 2 + active.offsetWidth / 2;
+    };
+
+    const show = (page, previous, anchor, moveFocus) => {
+      $$('.page').forEach(p => p.classList.toggle('is-active', p.id === 'p-' + page));
+      $$('.links a').forEach(a => (a.dataset.go === page ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+      const target = scrollToAnchor(anchor, false);
+      updateTitle();
+      if (moveFocus) focusHeading(target || $('#p-' + page));
+      emit('shifa:pagechange', { page, previous });
+    };
+
+    // A route's URL: the legacy hash that names this page and anchor (#contact, #download), so
+    // Back, reload and a new tab return to the block; otherwise '#<page>'. A bare hash keeps the
+    // path and query string (?lang=, ?theme=, ?debug_analytics=1).
+    const hashFor = (page, anchor) =>
+      '#' + ((anchor && Object.keys(LEGACY_HASHES).find(h => LEGACY_HASHES[h].page === page && LEGACY_HASHES[h].anchor === anchor)) || page);
+    let handledHash = null; // the hash the router last acted on
+
+    const go = (page, anchor, { event, fromHistory = false } = {}) => {
+      if (!fromHistory && hashFor(page, anchor) !== location.hash) try { history.pushState(null, '', hashFor(page, anchor)); } catch (_) {}
+      handledHash = location.hash;
+      if (page === current) {
+        const target = scrollToAnchor(anchor, !fromHistory);
+        if (target) focusHeading(target); // keyboard focus follows the scroll
+        return;
+      }
+      const previous = current;
+      current = page; // set now: the view transition runs show() later
+      delete root.dataset.vt;
+      if (event) { root.style.setProperty('--cx', event.clientX + 'px'); root.style.setProperty('--cy', event.clientY + 'px'); }
+      const run = () => show(page, previous, anchor, true);
+      if (document.startViewTransition && !reduceMotion) document.startViewTransition(run).finished.then(centrePill, centrePill);
+      else { run(); centrePill(); }
+    };
+
+    on('click', e => {
+      const link = e.target.closest('[data-go], a[data-page]');
+      if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // modified clicks open a new tab
+      e.preventDefault();
+      go(link.dataset.go || link.dataset.page, link.dataset.scroll, { event: e });
+    });
+    // Skip link: jump to the current page's heading without touching the hash route.
+    on('click', e => {
+      if (!e.target.closest('.skip')) return;
+      e.preventDefault();
+      focusHeading($('#p-' + current), false);
+    });
+    const fromLocation = () => {
+      // popstate and hashchange both fire for one history step: act once.
+      if (location.hash === handledHash) return;
+      const route = resolveHash(location.hash);
+      if (!route) try { history.replaceState(null, '', '#home'); } catch (_) {}
+      go(route ? route.page : 'home', route?.anchor, { fromHistory: true });
+    };
+    addEventListener('popstate', fromLocation);
+    addEventListener('hashchange', fromLocation);
+    on('shifa:langchange', updateTitle);
+
+    // Initial page. Unknown or empty hashes become #home; legacy hashes stay as they are.
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    const initial = resolveHash(location.hash);
+    if (!initial) try { history.replaceState(null, '', '#home'); } catch (_) {}
+    const { page, anchor } = initial || { page: 'home' };
+    current = page;
+    handledHash = location.hash;
+    show(page, null, anchor, false);
+    centrePill();
+  }
+
+  /* ======================= 6. Entry point ======================= */
+
+  async function main() {
+    try { window.ShifaAnalytics?.init?.(); } catch (_) {}
+    // One widget failing must not leave the site blank: the router below still shows a page.
+    // initTracking stays before the router so it hears the first page change.
+    for (const init of [initTheme, initPhones, initShowcases, initPricing, initQuotes, initBookingDemo, initChat, initTwinHotspots, initProposal,
+      initCycle, initLegal, initContactForm, initNextBands, initTilt, initPageImages, initEntrances, initConsent, initTracking]) {
+      try { init(); } catch (err) { console.error(err); }
+    }
+    // Show the first page once its language is rendered, so the hero animates real text.
+    try { await initLanguage(); } catch (err) { console.error(err); }
+    initRouter();
+  }
+
+  document.addEventListener('DOMContentLoaded', main);
+})();

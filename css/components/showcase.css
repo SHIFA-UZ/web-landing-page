@@ -1,0 +1,178 @@
+/* Patients and Doctors: feature showcase built by main.js (tabs, phone, copy), pinned while you scroll on large screens. */
+
+.show {
+  display: grid;
+  gap: 28px;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-inline: -20px;
+  padding-inline: 20px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tabs button {
+  position: relative;
+  flex: none;
+  padding: 14px 18px;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 2px var(--line);
+  color: var(--ink2);
+  font: 800 var(--t-body)/1.2 var(--font);
+  letter-spacing: -.01em;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 200ms ease, background-color 200ms ease;
+}
+
+.tabs button[aria-selected=true] {
+  background: var(--tint);
+  box-shadow: inset 0 0 0 2px var(--teal);
+  color: var(--teal-text);
+}
+
+/* autoplay progress bar; 5s matches the timer in main.js */
+.tabs button::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: var(--teal);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.tabs button.run::after {
+  animation: fill 5s linear forwards;
+}
+
+@keyframes fill {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tabs button:hover {
+    color: var(--teal-text);
+  }
+}
+
+.show-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding-block: 10px;
+}
+
+.show-copy {
+  display: grid;
+  transition: opacity 180ms ease, transform 220ms var(--ease-out);
+}
+
+/* main.js renders every tab's copy into one grid cell: the panel is as tall as the longest copy, so
+   switching tabs never moves the page below; only the current one (.on) is visible */
+.show-copy > div {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.show-copy > .on {
+  visibility: visible;
+}
+
+.show-copy.swap {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.show-copy ul {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.show-copy li {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+.show-copy li svg {
+  margin-top: 3px;
+  color: var(--teal);
+}
+
+/* three columns: tabs | phone | copy (.flip mirrors it) */
+@media (min-width: 1000px) {
+  .show {
+    grid-template-columns: 4fr 4fr 4fr;
+    gap: 28px;
+    align-items: center;
+  }
+
+  .tabs {
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .tabs button {
+    flex: initial;
+    white-space: normal;
+  }
+
+  /* centred in the cell, so the visible copy sits where it did when the panel took its own height */
+  .show-copy > div {
+    align-self: center;
+  }
+
+  .show.flip .tabs {
+    order: 3;
+  }
+
+  .show.flip .show-copy {
+    order: 1;
+  }
+
+  .show.flip .show-stage {
+    order: 2;
+  }
+}
+
+/* pinned showcase: main.js adds .scrolly under the same media query (and not with reduced motion),
+   then picks the tab from the scroll position inside the tall block */
+@media (min-width: 1101px) and (min-height: 700px) {
+  .blk.scrolly {
+    height: 420vh;
+    padding-top: 0;
+  }
+
+  .blk.scrolly > .wrap {
+    position: sticky;
+    top: 0;
+    display: grid;
+    align-content: center;
+    height: 100vh;
+    padding-top: 84px;
+  }
+
+  .blk.scrolly .phone {
+    width: min(270px, calc((100vh - 340px) * .437));
+  }
+
+  .blk.scrolly .sheet {
+    padding-block: clamp(20px, 4vh, 48px);
+  }
+}
