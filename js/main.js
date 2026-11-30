@@ -854,7 +854,8 @@
     // image of the links, and the pill would slide to where its link was before the scroll.
     const centrePill = () => {
       const links = $('.links'), active = $('.links a[aria-current]');
-      if (links && active && links.scrollWidth > links.clientWidth) links.scrollLeft = active.offsetLeft - links.clientWidth / 2 + active.offsetWidth / 2;
+      // offsetLeft of both: they share an offsetParent, whichever ancestor that is.
+      if (links && active && links.scrollWidth > links.clientWidth) links.scrollLeft = active.offsetLeft - links.offsetLeft - links.clientWidth / 2 + active.offsetWidth / 2;
     };
 
     const show = (page, previous, anchor, moveFocus) => {
