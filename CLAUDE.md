@@ -303,9 +303,11 @@ Verified in the code, not yet fixed:
 - **Dead code:** the hover lift on `.quote` and `.ticket`
   never applies because the entrance rule `.js [data-r].in { transform: none }` wins (noted in
   their CSS); `<span class="dl-accent">` in `download.heading` has no styles.
-- **Caching:** CSS and JS are sent with `max-age=0` and revalidated on every visit, so no version
-  bump is needed for a deploy. The `?v=2` on the script and stylesheet URLs (and on `js/lang/*.js`
-  in `loadLang()`) only exists to get past copies the old site let browsers cache for a week.
+- **Caching:** the live server (nginx in front of Apache) caches CSS and JS for 30 days and images
+  for 60, whatever `.htaccess` says. The deploy workflow replaces every `?v=…` in `index.html`,
+  `404.html`, `css/site.css` and `js/main.js` with the commit id, so CSS and JS always get new
+  URLs. Keep the `?v=` on any new script, stylesheet or `@import`. A changed image needs a new
+  file name.
 - **404 handling:** the `.htaccess` fallback redirects every unknown non-PHP path to `/index.html`
   (302), so `404.html` is only reached for missing `.php` URLs. `404.html` still uses the old
   palette.

@@ -1,29 +1,31 @@
-/* Entry stylesheet linked from index.html: imports the partials in cascade order (fonts, tokens, base, components, motion last). */
+/* Entry stylesheet linked from index.html: imports the partials in cascade order (fonts, tokens, base, components, motion last).
+   The ?v= on every URL here, in index.html, 404.html and loadLang() is replaced with the commit id by the
+   deploy workflow: the server caches CSS and JS for 30 days. */
 
-@import url("base/fonts.css");
-@import url("base/tokens.css");
-@import url("base/base.css");
+@import url("base/fonts.css?v=2");
+@import url("base/tokens.css?v=2");
+@import url("base/base.css?v=2");
 
-@import url("components/nav.css");
-@import url("components/hero.css");
-@import url("components/phone.css");
-@import url("components/marquee.css");
-@import url("components/booking-demo.css");
-@import url("components/chat.css");
-@import url("components/facts.css");
-@import url("components/quotes.css");
-@import url("components/twin.css");
-@import url("components/download.css");
-@import url("components/showcase.css");
-@import url("components/cycle.css");
-@import url("components/timeline.css");
-@import url("components/tickets.css");
-@import url("components/team.css");
-@import url("components/offices.css");
-@import url("components/contact.css");
-@import url("components/legal.css");
-@import url("components/next.css");
-@import url("components/footer.css");
-@import url("components/consent.css");
+@import url("components/nav.css?v=2");
+@import url("components/hero.css?v=2");
+@import url("components/phone.css?v=2");
+@import url("components/marquee.css?v=2");
+@import url("components/booking-demo.css?v=2");
+@import url("components/chat.css?v=2");
+@import url("components/facts.css?v=2");
+@import url("components/quotes.css?v=2");
+@import url("components/twin.css?v=2");
+@import url("components/download.css?v=2");
+@import url("components/showcase.css?v=2");
+@import url("components/cycle.css?v=2");
+@import url("components/timeline.css?v=2");
+@import url("components/tickets.css?v=2");
+@import url("components/team.css?v=2");
+@import url("components/offices.css?v=2");
+@import url("components/contact.css?v=2");
+@import url("components/legal.css?v=2");
+@import url("components/next.css?v=2");
+@import url("components/footer.css?v=2");
+@import url("components/consent.css?v=2");
 
-@import url("motion.css");
+@import url("motion.css?v=2");

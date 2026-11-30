@@ -13,6 +13,11 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      # nginx (Engintron) serves CSS and JS with a 30-day cache whatever .htaccess says, so every
+      # deploy gives them new URLs.
+      - name: Stamp asset URLs with this commit
+        run: sed -i -E "s/\?v=[0-9a-f]+/?v=${GITHUB_SHA::8}/g" index.html 404.html css/site.css js/main.js
+
       - name: Deploy via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
