@@ -295,8 +295,9 @@
       if (!clean) { log('rejected unknown event', name); return; }
       if (name === 'page_view') {
         if (typeof clean.page_id === 'string' && PAGE_ID.test(clean.page_id)) currentPageId = clean.page_id;
-        clean.page_location = pageLocation(clean.page_id);
       }
+      // Every event carries the page it happened on; without this GA keeps the URL from init.
+      clean.page_location = pageLocation(name === 'page_view' ? clean.page_id : currentPageId);
       if (decision() !== true) {
         if (name === 'page_view') lastPageView = clean; // kept in memory only, never stored
         return;

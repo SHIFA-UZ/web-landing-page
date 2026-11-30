@@ -61,8 +61,8 @@ full URL). The SDK never gets either:
   (<https://developers.google.com/tag-platform/gtagjs/reference>), so they cover the hits gtag sends
   by itself (for example `user_engagement`). With `send_page_view: false` the config sends no page
   view of its own.
-- Every `page_view` carries the same kind of `page_location` for its page (`#contact` reports
-  `page_id=about` and `…/#about`). A `page_location` passed by a caller is stripped.
+- Every event carries the same kind of `page_location`: a `page_view` for its own page (`#contact`
+  reports `page_id=about` and `…/#about`), every other event for the page last viewed. A `page_location` passed by a caller is stripped.
 - Verified in Chrome with a dummy config in a scratch copy, after opening
   `/index.html?email=alice@example.com#download` from a URL that also carried an address: the hits
   had `dl=http://localhost:…/index.html#home` and `dr=http://localhost:…` (origin only); no request

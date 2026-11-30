@@ -85,6 +85,7 @@ const plain = (x) => JSON.parse(JSON.stringify(x));
 const events = (sdk) => plain(sdk.calls.filter((c) => c[0] === 'logEvent').map((c) => [c[1], c[2]]));
 const calls = (sdk, name) => sdk.calls.filter((c) => c[0] === name);
 const HOME = 'https://www.shifa.uz/#home';
+const ROOT = 'https://www.shifa.uz/'; // no page_view yet
 const tests = [];
 const test = (name, fn) => tests.push([name, fn]);
 
@@ -159,11 +160,11 @@ test('events queue while loading and flush in order', async () => {
   await tick(); await tick();
   assert.deepEqual(events(p.sdk), [
     ['page_view', { page_id: 'home', page_title: 'Shifa', language: 'en', page_location: HOME }],
-    ['cta_click', { cta: 'download', page_id: 'home' }],
-    ['theme_change', { theme: 'dark' }]
+    ['cta_click', { cta: 'download', page_id: 'home', page_location: HOME }],
+    ['theme_change', { theme: 'dark', page_location: HOME }]
   ]);
   p.api.track('language_change', { language: 'de' });
-  assert.deepEqual(events(p.sdk).at(-1), ['language_change', { language: 'de' }], 'sent directly once ready');
+  assert.deepEqual(events(p.sdk).at(-1), ['language_change', { language: 'de', page_location: HOME }], 'sent directly once ready');
 });
 
 test('queue is bounded', async () => {
@@ -175,6 +176,16 @@ test('queue is bounded', async () => {
   assert.equal(sent.length, 50);
   assert.equal(sent[0][1].cta, 'c0');
   assert.equal(sent[49][1].cta, 'c49');
+});
+
+test('events after a navigation carry the new page, not the one from init', async () => {
+  const p = page({ storage: makeStorage({ 'shifa-cookies': 'granted' }) });
+  p.api.init();
+  p.api.track('page_view', { page_id: 'home' });
+  await tick(); await tick();
+  p.api.track('page_view', { page_id: 'about' });
+  p.api.track('contact_form_submit', { result: 'sent' });
+  assert.deepEqual(events(p.sdk).at(-1), ['contact_form_submit', { result: 'sent', page_location: 'https://www.shifa.uz/#about' }]);
 });
 
 test('parameters are allow-listed and personal-looking values dropped', async () => {
@@ -191,11 +202,11 @@ test('parameters are allow-listed and personal-looking values dropped', async ()
   p.api.track('constructor', {});
   p.api.track('toString', {});
   assert.deepEqual(events(p.sdk), [
-    ['contact_form_submit', { result: 'success' }],
-    ['cta_click', { cta: 'x'.repeat(100) }],
-    ['feature_select', { audience: 'doctor' }],
-    ['booking_demo_slot', {}],
-    ['twin_proposal', {}]
+    ['contact_form_submit', { result: 'success', page_location: ROOT }],
+    ['cta_click', { cta: 'x'.repeat(100), page_location: ROOT }],
+    ['feature_select', { audience: 'doctor', page_location: ROOT }],
+    ['booking_demo_slot', { page_location: ROOT }],
+    ['twin_proposal', { page_location: ROOT }]
   ]);
 });
 
@@ -343,7 +354,7 @@ test('nothing throws when storage is unavailable; choice lives for the page', as
   assert.equal(p.api.hasDecision(), true);
   p.api.track('cta_click', { cta: 'x' });
   await tick(); await tick();
-  assert.deepEqual(events(p.sdk), [['cta_click', { cta: 'x' }]]);
+  assert.deepEqual(events(p.sdk), [['cta_click', { cta: 'x', page_location: ROOT }]]);
   p.api.setConsent(false);
   assert.equal(p.api.hasDecision(), true);
 });
