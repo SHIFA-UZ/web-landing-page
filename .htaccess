@@ -18,7 +18,6 @@ ErrorDocument 404 /404.html
   Header set Strict-Transport-Security "max-age=31536000; includeSubDomains"
   Header set X-Content-Type-Options "nosniff"
   Header set X-Frame-Options "SAMEORIGIN"
-  Header set X-XSS-Protection "1; mode=block"
   Header set Referrer-Policy "strict-origin-when-cross-origin"
   Header set Permissions-Policy "camera=(), microphone=(), geolocation=()"
   # CSP sources for consent-gated Google Analytics for Firebase (only used after opt-in):
@@ -37,7 +36,8 @@ ErrorDocument 404 /404.html
   AddType font/woff2 .woff2
 </IfModule>
 
-# Browser caching. File names are not fingerprinted, except the fonts (version in the name).
+# Browser caching. CSS and JS are revalidated on every visit (a cheap 304), so a deploy can never
+# pair new HTML with old scripts or styles. Fonts carry a version in the file name.
 <IfModule mod_expires.c>
   ExpiresActive On
   ExpiresByType image/png "access plus 1 month"
@@ -45,8 +45,8 @@ ErrorDocument 404 /404.html
   ExpiresByType image/x-icon "access plus 1 month"
   ExpiresByType image/webp "access plus 1 month"
   ExpiresByType font/woff2 "access plus 1 year"
-  ExpiresByType text/css "access plus 1 week"
-  ExpiresByType text/javascript "access plus 1 week"
-  ExpiresByType application/javascript "access plus 1 week"
+  ExpiresByType text/css "access plus 0 seconds"
+  ExpiresByType text/javascript "access plus 0 seconds"
+  ExpiresByType application/javascript "access plus 0 seconds"
   ExpiresByType text/html "access plus 0 seconds"
 </IfModule>
