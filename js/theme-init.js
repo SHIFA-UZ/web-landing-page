@@ -48,4 +48,17 @@
       .then(function (data) { return String(data.country || '').toUpperCase(); })
       .catch(function () { return ''; });
   }
+
+  // Watchdog: main.js shows the first page. If it never arrives (blocked or failed download), the
+  // body would stay hidden for good (base.css), so show a plain message instead.
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      if (document.querySelector('.page.is-active')) return;
+      root.classList.remove('js');
+      var p = document.createElement('p');
+      p.className = 'noscript';
+      p.innerHTML = 'This page could not load. Please <a href="">reload</a>, or write to us at <a href="mailto:contact@shifa.uz">contact@shifa.uz</a>.';
+      document.body.prepend(p);
+    }, 3000);
+  });
 })();
