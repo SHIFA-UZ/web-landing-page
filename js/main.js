@@ -930,26 +930,14 @@
 
   async function main() {
     try { window.ShifaAnalytics?.init?.(); } catch (_) {}
-    initTheme();
-    initPhones();
-    initShowcases();
-    initPricing();
-    initQuotes();
-    initBookingDemo();
-    initChat();
-    initTwinHotspots();
-    initProposal();
-    initCycle();
-    initLegal();
-    initContactForm();
-    initNextBands();
-    initTilt();
-    initPageImages();
-    initEntrances();
-    initConsent();
-    initTracking(); // before the router, see initTracking
+    // One widget failing must not leave the site blank: the router below still shows a page.
+    // initTracking stays before the router so it hears the first page change.
+    for (const init of [initTheme, initPhones, initShowcases, initPricing, initQuotes, initBookingDemo, initChat, initTwinHotspots, initProposal,
+      initCycle, initLegal, initContactForm, initNextBands, initTilt, initPageImages, initEntrances, initConsent, initTracking]) {
+      try { init(); } catch (err) { console.error(err); }
+    }
     // Show the first page once its language is rendered, so the hero animates real text.
-    await initLanguage();
+    try { await initLanguage(); } catch (err) { console.error(err); }
     initRouter();
   }
 
