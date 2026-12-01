@@ -155,7 +155,7 @@ and the inline `--cx` / `--cy` (view transition origin).
 2. `js/main.js`: add the code to `LANGS`; check the price format in `initPricing()`; optionally map
    countries to it in `detectCountryLang()`.
 3. `index.html`: add `<button type="button" id="lang-<code>" data-lang="<code>">CODE<span>Native name</span></button>`
-   to `.lang` (the name shows in the small-screen list), and an
+   to `.lang` (the name shows in the list), and an
    `og:locale:alternate` tag.
 4. `tools/check-i18n.mjs`: add the file to `files` and the code to the checked list.
 5. `send-mail.php`: add a `$confirmations` entry and the code to the `in_array($lang, …)` list.

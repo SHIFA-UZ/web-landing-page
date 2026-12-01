@@ -171,7 +171,7 @@ Details for editors are in [`I18N.md`](I18N.md).
 | `base/fonts.css` | `@font-face` for self-hosted Manrope (variable 400–800): four WOFF2 subsets in `assets/fonts/` (latin, latin-ext, cyrillic, cyrillic-ext) with Google Fonts' `unicode-range`s, `font-display: swap`; `404.html` links it by absolute URL |
 | `base/tokens.css` | all custom properties: colours (light, then dark), type scale, radii, shadows, easings, `--gap` |
 | `base/base.css` | reset, headings, `.lede`, `.soft`, `.tag`, `.link`, `.wrap`, `.page`, `.blk`, `.sheet`, `.head`, `.two`, `.stack`, `.cta`, `.btn` and variants, `.skip`, `.noscript`, `.linkish` |
-| `components/nav.css` | sticky glass nav, `.brand`, `.mark`, `.links`, `.lang` (four pills; up to 760 px wide one `.lang-btn` that opens them as a list), `.theme` |
+| `components/nav.css` | sticky glass nav, `.brand`, `.mark`, `.links`, `.lang-btn` + `.lang` (one button that opens the four languages as a list), `.theme` |
 | `components/hero.css` | teal `.hero` stage, `.wm` watermark, `.hero-art`, `.chip` notifications |
 | `components/phone.css` | `.phone > .frame > .scr > img` mock-up (container units) with status icons and home bar, `.disc` |
 | `components/marquee.css` | `.band` / `.track` clinic names |

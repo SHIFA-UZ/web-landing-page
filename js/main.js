@@ -185,7 +185,7 @@
       setLanguage(button.dataset.lang, { save: true });
       track('language_change', { language: button.dataset.lang });
     });
-    // Small screens (nav.css): the four languages fold into one button that opens them as a list.
+    // One button that opens the four languages as a list (nav.css).
     const menu = $('.lang-wrap'), toggle = $('#lang-toggle');
     const openMenu = open => { menu.classList.toggle('open', open); toggle.setAttribute('aria-expanded', open); };
     toggle.addEventListener('click', () => openMenu(!menu.classList.contains('open')));
