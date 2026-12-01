@@ -1,0 +1,225 @@
+/* Home: one feature shown on both apps. Tabs (.seg), two phones (phone.css) and the connection between them; main.js initPair() switches the screens. */
+
+.seg {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 30px;
+  padding: 4px;
+  border-radius: var(--r-pill);
+  background: var(--canvas);
+}
+
+.seg button {
+  padding: 10px 18px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  color: var(--ink2);
+  font: 700 var(--t-xs) var(--font);
+  cursor: pointer;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.seg button[aria-pressed=true] {
+  background: var(--teal);
+  color: var(--on-teal);
+}
+
+.pair {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.pair figure {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  width: min(270px, 37vw);
+}
+
+.pair .phone {
+  width: 100%;
+}
+
+/* long labels ("Приложение пациента") wrap inside the phone's width */
+.pair .tag {
+  height: auto;
+  min-height: 28px;
+  padding-block: 4px;
+  text-align: center;
+  white-space: normal;
+}
+
+.pair-cap {
+  max-width: 32em;
+  min-height: 3lh; /* the longest caption: no jump when the tab changes */
+  margin: 24px auto 0;
+  font-weight: 600;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* ---------- connection: dashes flow to the doctor's phone, a badge travels along and stops there ---------- */
+.wire {
+  position: relative;
+  z-index: 2; /* the badge starts and ends on the phones' edges */
+  flex: 0 1 150px;
+  min-width: 30px;
+  height: 30px;
+  margin-top: 44px; /* centred on the phones, below the one-line labels */
+  opacity: 0;
+  transition: opacity 500ms ease 800ms;
+}
+
+.pair.live .wire {
+  opacity: 1;
+}
+
+.dash {
+  position: absolute;
+  inset: 14px 0 auto;
+  height: 2px;
+  overflow: hidden;
+}
+
+.dash i {
+  display: block;
+  width: calc(100% + 12px);
+  height: 100%;
+  background: repeating-linear-gradient(90deg, var(--teal) 0 6px, transparent 6px 12px);
+  animation: pair-dash .7s linear infinite;
+}
+
+@keyframes pair-dash {
+  from {
+    transform: translateX(-12px);
+  }
+}
+
+/* .pkt is as wide as the wire, so translateX(100%) is exactly the distance between the phones */
+.pkt {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.pkt b {
+  position: absolute;
+  top: 0;
+  left: -15px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--teal);
+  color: var(--on-teal);
+  box-shadow: var(--sh-dot);
+}
+
+.pair.live .pkt {
+  animation: pair-send 2.6s var(--ease-in-out) 1s infinite;
+}
+
+@keyframes pair-send {
+  0% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  62% {
+    opacity: 1;
+    transform: translateX(100%);
+  }
+
+  74%,
+  100% {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+
+/* ring around the doctor's phone as the badge arrives (same 2.6 s cycle as pair-send).
+   In % and px: container units on a container's own pseudo-element do not resolve against it. */
+.pair figure:last-child .phone::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border: 3px solid var(--teal);
+  border-radius: 19% / 8.3%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pair.live figure:last-child .phone::after {
+  animation: pair-receive 2.6s var(--ease-out) 1s infinite;
+}
+
+@keyframes pair-receive {
+  0%,
+  58% {
+    opacity: 0;
+    transform: scale(1);
+  }
+
+  68% {
+    opacity: .95;
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.05);
+  }
+}
+
+/* ---------- motion: the phones arrive from the sides when .live is set, then float ---------- */
+.js .pair figure {
+  opacity: 0;
+  transform: translateX(-90px) rotate(-8deg);
+  transition: opacity 600ms ease, transform 1100ms var(--ease-out);
+}
+
+.js .pair figure:last-child {
+  transform: translateX(90px) rotate(8deg);
+  transition-delay: 120ms;
+}
+
+.js .pair.live figure {
+  opacity: 1;
+  transform: none;
+}
+
+.pair.live .phone {
+  animation: bob 6s ease-in-out 1.3s infinite; /* keyframes in hero.css */
+}
+
+.pair.live figure:last-child .phone {
+  animation-delay: 4.3s; /* half a cycle later than the patient's phone */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pkt {
+    opacity: 1;
+    transform: translateX(50%);
+  }
+}
+
+@media (max-width: 560px) {
+  .pair figure {
+    width: 33vw;
+  }
+}
+
+@media (max-width: 480px) {
+  .seg button {
+    padding: 10px 12px;
+  }
+}

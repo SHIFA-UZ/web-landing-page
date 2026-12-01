@@ -70,7 +70,7 @@
 }
 
 /* ---------- view transitions between pages ----------
-   Named elements: nav and navpill (nav.css), progress (below), newrow / rHHMM (inline, booking demo rows).
+   Named elements: nav and navpill (nav.css), progress (below).
    Old page sinks back, new page opens as a circle from the click point (--cx / --cy, set by main.js). */
 @keyframes vt-back {
   to {
@@ -96,13 +96,6 @@
   }
 }
 
-@keyframes pop {
-  from {
-    opacity: 0;
-    transform: scale(.94);
-  }
-}
-
 ::view-transition-old(root) {
   animation: vt-back 760ms var(--ease-in-out) both;
 }
@@ -110,12 +103,6 @@
 ::view-transition-new(root) {
   animation: vt-circle 820ms var(--ease-in-out) both, vt-rise 900ms var(--ease-out) both;
   box-shadow: var(--sh-float);
-}
-
-/* in-page transitions (booking demo) leave the page itself still */
-[data-vt=inpage]::view-transition-old(root),
-[data-vt=inpage]::view-transition-new(root) {
-  animation: none !important;
 }
 
 ::view-transition-group(*) {
@@ -126,10 +113,6 @@
 ::view-transition-group(navpill) {
   animation-duration: 520ms;
   animation-timing-function: var(--ease-in-out);
-}
-
-::view-transition-new(newrow):only-child {
-  animation: pop 420ms var(--ease-out);
 }
 
 /* ---------- scroll progress bar (filled by the scroll timeline below) ---------- */

@@ -155,8 +155,7 @@ pass; anything else is dropped.
 | `language_change` | `language` (`en`, `de`, `ru`, `uz`) | visitor switches language |
 | `theme_change` | `theme` (`light`, `dark`) | visitor toggles the theme |
 | `cta_click` | `cta`, `page_id` | a main call-to-action button is clicked (`cta` = a fixed id) |
-| `feature_select` | `audience`, `feature` | a showcase tab is chosen (`audience`: `patients`, `doctors`; `feature`: the tab id from `SHOWCASES` in `main.js`) |
-| `booking_demo_slot` | `visit_type` | a slot is picked in the booking demo |
+| `feature_select` | `audience`, `feature` | a showcase tab is chosen (`audience`: `patients`, `doctors`; `feature`: the tab id from `SHOWCASES` in `main.js`), or a tab of the two-phone block on Home (`audience`: `both`; `feature`: the id from `PAIR_FEATURES`) |
 | `twin_proposal` | `action` (`accept`, `change`, `reject`) | a button on the digital-twin proposal is clicked |
 | `contact_form_submit` | `result` (`sent`, `error`, `invalid`) | after the contact form request returns, or when validation fails before sending; never form content |
 

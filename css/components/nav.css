@@ -92,28 +92,97 @@
   flex: none;
 }
 
-.lang {
-  display: flex;
-  padding: 3px;
+/* ---------- language: one button that opens the four languages as a list ---------- */
+.lang-wrap {
+  position: relative;
+}
+
+.lang-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 10px 0 12px;
+  border: 0;
   border-radius: var(--r-pill);
   background: var(--well);
+  color: var(--ink);
+  font: 800 var(--t-2xs) var(--font);
+  cursor: pointer;
+}
+
+.lang-btn .chev {
+  transition: transform 200ms var(--ease-out);
+}
+
+.lang-btn[aria-expanded=true] .chev {
+  transform: rotate(180deg);
+}
+
+.lang {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 176px;
+  padding: 6px;
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--sh-nav);
+  opacity: 0;
+  visibility: hidden; /* also takes the closed list out of the tab order */
+  transform: scale(.96);
+  transform-origin: top right;
+  transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out), visibility 0s 160ms;
+}
+
+.lang-wrap.open .lang {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
 }
 
 .lang button {
-  min-width: 36px;
-  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
   border: 0;
-  border-radius: var(--r-pill);
+  border-radius: 12px;
   background: none;
   color: var(--ink2);
   font: 800 var(--t-2xs) var(--font);
+  text-align: left;
   cursor: pointer;
   transition: background-color 200ms ease, color 200ms ease;
 }
 
+.lang button span {
+  color: var(--ink);
+  font-weight: 700;
+  font-size: var(--t-sm);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lang button:hover {
+    background: var(--well);
+  }
+}
+
+/* after the hover rule: the current language keeps its tint on hover */
 .lang button[aria-pressed=true] {
-  background: var(--teal);
-  color: var(--on-teal);
+  background: var(--tint);
+  color: var(--teal-text);
+}
+
+.lang button[aria-pressed=true] span {
+  color: var(--teal-text);
 }
 
 .theme {
@@ -166,6 +235,29 @@
   }
 }
 
+/* ---------- wide screens: brand left, links in the middle of the bar, controls right ----------
+   The side columns never get narrower than their content, so with long labels in a tight window the
+   links move off centre instead of running under the controls. */
+@media (min-width: 1101px) {
+  .nav-in {
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+  }
+
+  .nav-in .brand { /* .brand is also the footer logo */
+    justify-self: start;
+  }
+
+  .links {
+    min-width: 0;
+    margin: 0;
+  }
+
+  .ctl {
+    justify-self: end;
+  }
+}
+
 /* ---------- narrow screens: links wrap to a scrolling second row ---------- */
 @media (max-width: 1100px) {
   .nav-in {
@@ -203,9 +295,8 @@
     padding: 8px 12px;
   }
 
-  .lang button {
-    min-width: 31px;
-    height: 32px;
+  .lang-btn {
+    height: 36px;
   }
 
   .theme {

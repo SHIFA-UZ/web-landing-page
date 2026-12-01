@@ -195,7 +195,6 @@ test('parameters are allow-listed and personal-looking values dropped', async ()
   p.api.track('contact_form_submit', { result: 'success', email: 'a@b.c', message: 'hello', name: 'X' });
   p.api.track('cta_click', { cta: 'x'.repeat(300), page_id: 'me@example.com' });
   p.api.track('feature_select', { audience: 'doctor', feature: '+49 30 1234 5678' });
-  p.api.track('booking_demo_slot', { visit_type: { nested: true } });
   p.api.track('twin_proposal', 'not-an-object');
   p.api.track('made_up_event', { a: 1 });
   p.api.track('__proto__', {});
@@ -205,7 +204,6 @@ test('parameters are allow-listed and personal-looking values dropped', async ()
     ['contact_form_submit', { result: 'success', page_location: ROOT }],
     ['cta_click', { cta: 'x'.repeat(100), page_location: ROOT }],
     ['feature_select', { audience: 'doctor', page_location: ROOT }],
-    ['booking_demo_slot', { page_location: ROOT }],
     ['twin_proposal', { page_location: ROOT }]
   ]);
 });

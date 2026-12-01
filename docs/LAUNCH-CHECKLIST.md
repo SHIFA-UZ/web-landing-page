@@ -56,7 +56,7 @@ test to run after every deploy. Tick an item only when its "done" condition hold
 - [ ] **Safari, iOS and Firefox.** Done: every page checked in each. Expected fallbacks, from the
   code:
   - no `document.startViewTransition`: pages swap instantly, no circle or sinking page, the nav
-    pill jumps; the booking demo row appears without the pop;
+    pill jumps;
   - no `animation-timeline` (`@supports (animation-timeline: view())`): no scroll progress bar,
     sheets do not settle on scroll, the home hero does not fade or drift on scroll;
   - no `@property`: the cycle ring jumps between steps instead of filling;

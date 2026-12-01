@@ -150,6 +150,7 @@
     $$('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', flat(el.dataset.i18nAria)));
     $$('[data-i18n-alt]').forEach(el => { el.alt = flat(el.dataset.i18nAlt); });
     $$('button[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === code));
+    $('#lang-cur').textContent = code.toUpperCase();
     emit('shifa:langchange', { lang: code });
   }
 
@@ -184,6 +185,16 @@
       setLanguage(button.dataset.lang, { save: true });
       track('language_change', { language: button.dataset.lang });
     });
+    // One button that opens the four languages as a list (nav.css).
+    const menu = $('.lang-wrap'), toggle = $('#lang-toggle');
+    const openMenu = open => { menu.classList.toggle('open', open); toggle.setAttribute('aria-expanded', open); };
+    toggle.addEventListener('click', () => openMenu(!menu.classList.contains('open')));
+    on('click', e => {
+      const picked = e.target.closest('button[data-lang]');
+      if (picked && menu.classList.contains('open')) toggle.focus(); // the list is about to hide the focused button
+      if (picked || !e.target.closest('.lang-wrap')) openMenu(false);
+    });
+    on('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('open')) { openMenu(false); toggle.focus(); } });
 
     const initial = [query.get('lang'), store.get('shifa-lang')].find(code => LANGS.includes(code));
     if (initial) return setLanguage(initial);
@@ -234,7 +245,7 @@
       const names = phone.dataset.cycle.split(',');
       const eagerFirst = Boolean(phone.closest('#p-home .hero'));
       phone.innerHTML = `<span class="frame"><span class="scr">${names.map((n, i) => screenImg(n, i === 0, phone.dataset.altKey, eagerFirst && i === 0)).join('')}</span></span>`;
-      if (names.length < 2 || reduceMotion) return;
+      if (names.length < 2 || reduceMotion || 'manual' in phone.dataset) return; // data-manual: initPair() switches them
       const imgs = $$('img', phone);
       let index = 0;
       setInterval(() => {
@@ -413,56 +424,51 @@
     });
   }
 
-  /* ---------- live booking demo (home) ---------- */
+  /* ---------- one feature on both phones (home) ---------- */
 
-  const SLOTS = ['09:30', '10:30', '11:00', '11:30', '13:00', '13:30', '14:00', '14:30'];
-  // [time, patient, visit type, reason key, status key]
-  const BOOKED_ROWS = [
-    ['09:10', 'Jasur Karimov', 'clinic', 'r1', 'now'],
-    ['10:00', 'Malika Yusupova', 'video', 'r2', 'confirmed'],
-    ['12:00', 'Shahlo Mirzayeva', 'clinic', 'r3', 'confirmed'],
-    ['16:00', 'Otabek Qodirov', 'clinic', 'r4', 'confirmed'],
-  ];
-  const CONFIRM_DELAY_MS = 1400;
+  // [feature id (analytics value), icon that travels along the connection]. The screenshots are the
+  // data-cycle lists of the two phones in index.html, in the same order.
+  const PAIR_FEATURES = [['booking', 'cal'], ['video', 'cam'], ['records', 'file']];
+  const PAIR_AUTOPLAY_MS = 4500;
 
-  function initBookingDemo() {
-    const rowsEl = $('#rows'), slotsEl = $('#slots'), note = $('#patient-note'), kpi = $('#kpi-visits');
-    if (!rowsEl || !slotsEl || !note) return;
-    const typeButtons = { clinic: $('#type-clinic'), video: $('#type-video') };
-    let booking = null, visitType = 'clinic', confirmTimer = 0;
-
-    const renderRows = () => {
-      const rows = booking ? [...BOOKED_ROWS, booking].sort((a, b) => a[0].localeCompare(b[0])) : BOOKED_ROWS;
-      rowsEl.innerHTML = rows.map(r => {
-        const isNew = r === booking;
-        return `<div class="row${isNew ? ' new' : ''}" style="view-transition-name:${isNew ? 'newrow' : 'r' + r[0].replace(':', '')}">` +
-          `<time>${r[0]}</time><div><b>${r[1]}</b><span class="d">${t('demo.' + r[2])} · ${t('demo.' + r[3])}</span></div>` +
-          `<span class="tag">${t('demo.' + r[4])}</span></div>`;
-      }).join('');
-      if (kpi) kpi.textContent = rows.length;
-      note.textContent = booking ? t('demo.booked').replace('{t}', booking[0]) : t('demo.pick');
+  function initPair() {
+    const pair = $('#pair'), caption = $('#pair-cap'), icon = $('#pair-ico');
+    if (!pair || !caption || !icon) return;
+    const tabs = $$('#pair-tabs button'), screens = $$('.scr', pair).map(scr => $$('img', scr));
+    let current = 0;
+    const show = i => {
+      current = i;
+      tabs.forEach((tab, n) => tab.setAttribute('aria-pressed', n === i));
+      caption.textContent = t(`pair.c${i + 1}`);
+      icon.setAttribute('href', '#' + PAIR_FEATURES[i][1]);
+      screens.forEach((imgs, side) => {
+        showOnly(imgs, i);
+        imgs[i].alt = t(side ? 'a11y.screen.doctor' : 'a11y.screen.patient').replace('{f}', tabs[i].textContent);
+      });
     };
-    // Animate the new row in place; data-vt=inpage turns off the page-level transition styles.
-    const withTransition = fn => (document.startViewTransition && !reduceMotion ? document.startViewTransition(fn) : fn());
-
-    slotsEl.innerHTML = SLOTS.map(s => `<button type="button" id="slot-${s.replace(':', '')}" aria-pressed="false">${s}</button>`).join('');
-    slotsEl.addEventListener('click', e => {
-      const slot = e.target.closest('button');
-      if (!slot) return;
-      clearTimeout(confirmTimer);
-      booking = [slot.textContent, 'Malika Rahimova', visitType, 'new', 'requested'];
-      $$('button', slotsEl).forEach(b => b.setAttribute('aria-pressed', b === slot));
-      root.dataset.vt = 'inpage';
-      withTransition(renderRows);
-      confirmTimer = setTimeout(() => { booking[4] = 'confirmed'; renderRows(); }, CONFIRM_DELAY_MS);
-      track('booking_demo_slot', { visit_type: visitType });
-    });
-    Object.entries(typeButtons).forEach(([type, button]) => button?.addEventListener('click', () => {
-      visitType = type;
-      Object.values(typeButtons).forEach(b => b?.setAttribute('aria-pressed', b === button));
-      if (booking) { booking[2] = type; renderRows(); }
+    on('shifa:langchange', () => show(current)); // also the first render: the tab labels come from applyLang()
+    let autoplay = 0;
+    tabs.forEach((tab, i) => tab.addEventListener('click', () => {
+      clearInterval(autoplay);
+      autoplay = -1; // a click before the phones are reached also keeps autoplay off
+      show(i);
+      track('feature_select', { audience: 'both', feature: PAIR_FEATURES[i][0] });
     }));
-    on('shifa:langchange', renderRows);
+    // Once the phones are in view: .live starts the entrance and the connection animation (pair.css),
+    // and the tabs start advancing, so every visitor sees the first feature first.
+    const start = () => {
+      pair.classList.add('live');
+      if (reduceMotion || autoplay) return;
+      autoplay = setInterval(() => {
+        if (pair.offsetParent) show((current + 1) % tabs.length); // only while the home page is open
+      }, PAIR_AUTOPLAY_MS);
+    };
+    if (reduceMotion || !('IntersectionObserver' in window)) { start(); return; }
+    new IntersectionObserver((entries, io) => {
+      if (!entries.some(e => e.isIntersecting)) return;
+      io.disconnect();
+      start();
+    }, { threshold: 0.3 }).observe(pair);
   }
 
   /* ---------- Shifa AI chat (home): cycles the three examples ---------- */
@@ -691,7 +697,7 @@
 
   function initTilt() {
     if (reduceMotion || !matchMedia('(hover:hover) and (pointer:fine)').matches) return;
-    $$('.hero-art,.show-stage').forEach(stage => {
+    $$('.hero-art,.show-stage,.pair figure').forEach(stage => {
       stage.addEventListener('pointermove', e => {
         const frame = $('.frame', stage);
         if (!frame) return;
@@ -885,7 +891,6 @@
       }
       const previous = current;
       current = page; // set now: the view transition runs show() later
-      delete root.dataset.vt;
       if (event) { root.style.setProperty('--cx', event.clientX + 'px'); root.style.setProperty('--cy', event.clientY + 'px'); }
       const run = () => show(page, previous, anchor, true);
       if (document.startViewTransition && !reduceMotion) document.startViewTransition(run).finished.then(centrePill, centrePill);
@@ -932,7 +937,7 @@
     try { window.ShifaAnalytics?.init?.(); } catch (_) {}
     // One widget failing must not leave the site blank: the router below still shows a page.
     // initTracking stays before the router so it hears the first page change.
-    for (const init of [initTheme, initPhones, initShowcases, initPricing, initQuotes, initBookingDemo, initChat, initTwinHotspots, initProposal,
+    for (const init of [initTheme, initPhones, initShowcases, initPricing, initQuotes, initPair, initChat, initTwinHotspots, initProposal,
       initCycle, initLegal, initContactForm, initNextBands, initTilt, initPageImages, initEntrances, initConsent, initTracking]) {
       try { init(); } catch (err) { console.error(err); }
     }
