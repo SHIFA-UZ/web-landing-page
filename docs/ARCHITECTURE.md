@@ -160,7 +160,7 @@ Details for editors are in [`I18N.md`](I18N.md).
 - **HTML in strings:** values are inserted with `innerHTML`. That is safe only because the tables are
   part of the repository and reviewed like code. Never put user input, URL parameters or server
   responses into a table value or into a string passed to `innerHTML`. `?lang=` is checked against
-  `LANGS` before use; the booking demo writes the confirmation sentence with `textContent`.
+  `LANGS` before use.
 
 ## CSS structure
 
@@ -171,11 +171,11 @@ Details for editors are in [`I18N.md`](I18N.md).
 | `base/fonts.css` | `@font-face` for self-hosted Manrope (variable 400–800): four WOFF2 subsets in `assets/fonts/` (latin, latin-ext, cyrillic, cyrillic-ext) with Google Fonts' `unicode-range`s, `font-display: swap`; `404.html` links it by absolute URL |
 | `base/tokens.css` | all custom properties: colours (light, then dark), type scale, radii, shadows, easings, `--gap` |
 | `base/base.css` | reset, headings, `.lede`, `.soft`, `.tag`, `.link`, `.wrap`, `.page`, `.blk`, `.sheet`, `.head`, `.two`, `.stack`, `.cta`, `.btn` and variants, `.skip`, `.noscript`, `.linkish` |
-| `components/nav.css` | sticky glass nav, `.brand`, `.mark`, `.links`, `.lang`, `.theme` |
+| `components/nav.css` | sticky glass nav, `.brand`, `.mark`, `.links`, `.lang` (four pills; up to 760 px wide one `.lang-btn` that opens them as a list), `.theme` |
 | `components/hero.css` | teal `.hero` stage, `.wm` watermark, `.hero-art`, `.chip` notifications |
-| `components/phone.css` | `.phone > .frame > .scr > img` mock-up (container units), `.disc` |
+| `components/phone.css` | `.phone > .frame > .scr > img` mock-up (container units) with status icons and home bar, `.disc` |
 | `components/marquee.css` | `.band` / `.track` clinic names |
-| `components/booking-demo.css` | `.demo`, `.ui`, `.seg`, `.slots`, `.note`, `.kpis`, `.rows`, `.row` |
+| `components/pair.css` | `.seg` tabs, `.pair` (two phones), `.wire` / `.pkt` connection, `.pair-cap`, entrance and float (`.pair.live`) |
 | `components/chat.css` | `.chat`, `.bub`, `.dots`, `.chat-in`, `.fine` |
 | `components/facts.css` | `.facts` three-up icon grid, `.ns` list |
 | `components/quotes.css` | `.quotes`, `.quote` |
@@ -243,9 +243,7 @@ All in `css/motion.css` unless noted. Durations and easings are listed in
   the click point (`vt-circle`) while rising 60 px (`vt-rise`). Without a click (back button) the
   circle starts from the last click point, or from the top centre.
 - Named elements keep their place across the swap: `nav` and `navpill` (the active nav link, so the
-  teal pill slides to the new link), `progress`, and the booking demo rows.
-- In-page transition: the booking demo sets `data-vt="inpage"` on `<html>`, which switches the root
-  animations off so only the rows move; `go()` and the theme toggle remove it again.
+  teal pill slides to the new link), and `progress`.
 - **Fallback:** without `startViewTransition` (or with reduced motion) the page swaps instantly;
   everything else works the same.
 
@@ -281,7 +279,7 @@ See [Feature showcase](#feature-showcase-patients-and-doctors).
 |---|---|---|---|
 | Hero phone | `initPhones()` | `.phone[data-cycle="p-home,…"]` | builds the frame; cross-fades the listed screens every 3.2 s while visible |
 | Pointer tilt | `initTilt()` | `.hero-art`, `.show-stage` | tilts `.frame` with the pointer; fine pointers only |
-| Booking demo | `initBookingDemo()` | `#slots`, `#rows`, `#patient-note`, `#kpi-visits`, `#type-clinic`, `#type-video` | picking a slot adds a "requested" row for a sample patient to the doctor's list (view transition), confirms it after 1.4 s, updates the visit count; the visit type toggle changes the row. Sends `booking_demo_slot`. All names are sample data in `BOOKED_ROWS` |
+| Feature pair | `initPair()` | `#pair`, `#pair-tabs`, `#pair-cap`, `#pair-ico`, the two `.phone[data-cycle][data-manual]` | three tabs (`PAIR_FEATURES`) show the same feature on the patient and the doctor phone, with a caption and the icon on the connection badge; advances every 4.5 s until a tab is clicked. `.live` (set once the phones are 30 % in view) starts the entrance, the float and the connection animation. Sends `feature_select` with `audience: both` |
 | Shifa AI chat | `initChat()` | `#chat`, `#chat-q`, `#chat-a` | starts when its block is in view: typing dots for 0.9 s, then the answer word by word (40 ms); next example every 9 s (`ai.widget.msg1..3`); the box keeps the height of the longest example (`reserveTallest()`), so the page below does not move. Reduced motion: first example, static |
 | Twin hotspots | `initTwinHotspots()` | `#twin .dot`, `.hot` | moves `.on` across the three dots and cards every 2.4 s; not interactive |
 | Twin proposal | `initProposal()` | `#prop-accept`, `#prop-change`, `#prop-reject` | writes the `data-s` key (`future.accepted` / `changed` / `rejected`) into `#prop-status`; sends `twin_proposal` with `accept` / `change` / `reject` |

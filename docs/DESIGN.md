@@ -135,7 +135,7 @@ plain `ease` for colour and opacity fades; `linear` for scroll-linked and loopin
 | Button press (`scale(.97)`), slot press | 140–160 ms |
 | Hover colour changes | 180–200 ms |
 | Showcase copy swap | 180 ms fade, 220 ms move |
-| Booking row pop, view-transition groups | 420 ms |
+| View-transition groups | 420 ms |
 | Nav pill slide | 520 ms |
 | Old page sinks back | 760 ms |
 | New page circle / rise | 820 / 900 ms |
@@ -173,9 +173,11 @@ Rules:
   and `d-*.webp`.
 - To replace a screen, export the new PNG to WebP with the same file name. No code change is needed.
   To add a screen, see [`CLAUDE.md`](../CLAUDE.md#add-a-feature-tab-patients-or-doctors).
-- Screens are always shown inside `.phone`; `phone.css` draws the frame, island and a `9:41` status
-  bar, and places the screenshot below it (`object-fit: cover`, top-aligned), so screenshots should
-  start under the app's own status bar area.
+- Screens are always shown inside `.phone`; `phone.css` draws the frame, island, a `9:41` status
+  bar with signal, Wi-Fi and battery icons, and a home bar, and places the screenshot between the two
+  bars (`object-fit: cover`, top-aligned). Screenshots should start under the app's own status bar
+  area and be 786 x 1704 (patient app) or 804 x 1743 (doctor app): that fills the frame without
+  cropping. A taller capture loses its bottom, as `p-book.webp` (786 x 2000) does.
 - **Founder photos** (`assets/images/team/*.webp`) are real photos, shown unfiltered, cropped 4:5
   by CSS. No filters, overlays or duotones.
 - The twin figure (`assets/images/twin.webp`) is an illustration; it is labelled as such
@@ -191,7 +193,7 @@ Rules:
   gives general information only and does not replace professional medical advice, diagnosis or
   treatment. The Home chat has it (`.fine` under `#chat`); the Patients showcase tabs `chat` and
   `aireports` do not yet.
-- Invented demo data is marked as such (`demo.cap`, `future.sample`).
+- Invented demo data is marked as such (`future.sample`).
 - Roadmap content says it is a plan and dates can change (`future.note`).
 
 Strings that break these rules today are listed in [`LAUNCH-CHECKLIST.md`](LAUNCH-CHECKLIST.md#content).
@@ -205,7 +207,7 @@ What the code does, and what new work must keep:
 - `<html lang>` follows the language; translated `aria-label` and `alt` through `data-i18n-aria`
   and `data-i18n-alt`.
 - Toggle buttons use `aria-pressed` (language, visit type, slots); tabs follow the ARIA tabs pattern
-  with arrow keys; live updates use `role="status"` (booking note, proposal status, form message).
+  with arrow keys; live updates use `role="status"` (proposal status, form message).
 - Only the visible screenshot in a phone is exposed to screen readers; decorative SVG and the
   clinic band track are `aria-hidden`; the band has one `aria-label` listing the clinics.
 - Form fields have labels; invalid fields get `aria-invalid` and focus moves to the first one.

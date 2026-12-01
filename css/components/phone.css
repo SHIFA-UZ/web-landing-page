@@ -42,7 +42,9 @@
   background: var(--metal-button);
 }
 
-/* screen with dynamic island and status-bar clock */
+/* screen with dynamic island, status-bar clock and icons, and a home bar. The icons and the bar are
+   background images (files, not data URIs: the CSP allows images from this site only; their #111 is
+   --status-ink) in the two bands the screenshots leave free: 12cqw at the top, 7cqw at the bottom. */
 .scr {
   position: relative;
   display: block;
@@ -50,7 +52,10 @@
   overflow: hidden;
   border: 2.7cqw solid var(--bezel);
   border-radius: 16.4cqw;
-  background: var(--paper);
+  background:
+    url("../../assets/images/phone-status.svg") no-repeat right 7.5cqw top 4.4cqw / 17cqw auto,
+    url("../../assets/images/phone-homebar.svg") no-repeat center bottom 2.4cqw / 36cqw auto,
+    var(--paper);
 }
 
 .phone.is-doc .scr {
@@ -80,12 +85,13 @@
   font: 700 4.3cqw/1 var(--font);
 }
 
-/* screenshots below the status bar; main.js cross-fades them with .on */
+/* screenshots between the status bar and the home bar (a 786x1704 or 804x1743 capture fills
+   that area without cropping; the taller p-book.webp loses its bottom); main.js cross-fades them with .on */
 .phone img {
   position: absolute;
   inset: 12cqw 0 0 0;
   width: 100%;
-  height: calc(100% - 12cqw);
+  height: calc(100% - 19cqw);
   object-fit: cover;
   object-position: top;
   opacity: 0;

@@ -56,9 +56,8 @@ and with reduced motion on.
   `utm_medium`, `utm_campaign`, each checked against a pattern). Anything else is dropped, so a link
   such as `/?email=…` cannot reach Umami or Google Analytics through the page URL. To accept a new
   parameter, add it to `ALLOWED` there.
-- **Components rendered from tables.** The showcase, pricing tickets, testimonials, booking demo
-  rows, chat, privacy page and "next page" bands are built in `main.js` from constants
-  (`SHOWCASES`, `PLANS`, `CLINIC_LOGOS`, `SLOTS`, `BOOKED_ROWS`, `PAGE_SEQUENCE`) plus translation keys.
+- **Components rendered from tables.** The showcase, pricing tickets, testimonials, chat, privacy page and "next page" bands are built in `main.js` from constants
+  (`SHOWCASES`, `PLANS`, `CLINIC_LOGOS`, `PAIR_FEATURES`, `PAGE_SEQUENCE`) plus translation keys.
 - **Motion.** `css/motion.css`: hero entrances on every page visit, `[data-r]` block entrances,
   page view transitions, scroll-driven effects inside `@supports (animation-timeline: view())`,
   and a reduced-motion override. `main.js` also checks `reduceMotion` for every timer.
@@ -115,7 +114,7 @@ and with reduced motion on.
 | `data-s="key"` | twin proposal button: status text to show |
 | `data-anchor="pv-<n>"` | privacy contents link (rendered by `initLegal()`) |
 
-On `<html>`: `.js` (set by `theme-init.js`), `data-theme`, `data-vt="inpage"` (booking demo),
+On `<html>`: `.js` (set by `theme-init.js`), `data-theme`,
 and the inline `--cx` / `--cy` (view transition origin).
 
 ### CSS
@@ -155,7 +154,8 @@ and the inline `--cx` / `--cy` (view transition origin).
 1. Create `js/lang/<code>.js` assigning `TRANSLATIONS.<code> = { … }` with every English key.
 2. `js/main.js`: add the code to `LANGS`; check the price format in `initPricing()`; optionally map
    countries to it in `detectCountryLang()`.
-3. `index.html`: add `<button id="lang-<code>" data-lang="<code>">` to `.lang`, and an
+3. `index.html`: add `<button type="button" id="lang-<code>" data-lang="<code>">CODE<span>Native name</span></button>`
+   to `.lang` (the name shows in the small-screen list), and an
    `og:locale:alternate` tag.
 4. `tools/check-i18n.mjs`: add the file to `files` and the code to the checked list.
 5. `send-mail.php`: add a `$confirmations` entry and the code to the `in_array($lang, …)` list.

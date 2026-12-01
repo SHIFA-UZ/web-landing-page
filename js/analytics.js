@@ -34,7 +34,6 @@
     theme_change: ['theme'],
     cta_click: ['cta', 'page_id'],
     feature_select: ['audience', 'feature'],
-    booking_demo_slot: ['visit_type'],
     twin_proposal: ['action'],
     contact_form_submit: ['result']
   };

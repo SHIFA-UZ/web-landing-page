@@ -88,6 +88,9 @@
 <symbol id="arrow-ur" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="cal" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM16 3v5M8 3v5M4 11h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="cam" viewBox="0 0 24 24"><path d="M3 7h12v10H3zM15 10.5l6-3.5v10l-6-3.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="globe" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="file" viewBox="0 0 24 24"><path d="M14 3H6v18h12V7zM14 3v4h4M9 13h6M9 17h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="msg" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="lock" viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -107,7 +110,10 @@
     <a href="#home" data-go="home" data-i18n="nav.product"></a><a href="#patients" data-go="patients" data-i18n="ai.patients"></a><a href="#doctors" data-go="doctors" data-i18n="ai.doctors"></a><a href="#future" data-go="future" data-i18n="nav.future"></a><a href="#pricing" data-go="pricing" data-i18n="nav.pricing"></a><a href="#about" data-go="about" data-i18n="nav.contact"></a>
   </nav>
   <div class="ctl">
-    <div class="lang" role="group" data-i18n-aria="a11y.lang"><button id="lang-en" data-lang="en">EN</button><button id="lang-de" data-lang="de">DE</button><button id="lang-uz" data-lang="uz">UZ</button><button id="lang-ru" data-lang="ru">RU</button></div>
+    <div class="lang-wrap">
+      <button type="button" class="lang-btn" id="lang-toggle" aria-expanded="false" aria-controls="lang-list" data-i18n-aria="a11y.lang"><svg width="18" height="18"><use href="#globe"/></svg><span id="lang-cur">EN</span><svg class="chev" width="14" height="14"><use href="#chev"/></svg></button>
+      <div class="lang" id="lang-list" role="group" data-i18n-aria="a11y.lang"><button type="button" id="lang-en" data-lang="en">EN<span>English</span></button><button type="button" id="lang-de" data-lang="de">DE<span>Deutsch</span></button><button type="button" id="lang-uz" data-lang="uz">UZ<span>Oʻzbekcha</span></button><button type="button" id="lang-ru" data-lang="ru">RU<span>Русский</span></button></div>
+    </div>
     <button class="theme" id="theme-toggle" data-i18n-aria="a11y.theme"><svg class="sun" width="20" height="20"><use href="#sun"/></svg><svg class="moon" width="20" height="20"><use href="#moon"/></svg></button>
     <a class="btn" href="#download" data-go="home" data-scroll="download" data-track="nav_download" data-i18n="nav.download"></a>
   </div>
@@ -138,22 +144,13 @@
 
   <div class="blk"><div class="wrap"><div class="sheet">
     <div class="head"><h2 data-r data-i18n="connect.heading"></h2><p class="lede soft" data-r data-i18n="connect.body"></p></div>
-    <div class="demo">
-      <div class="ui" data-r="l">
-        <div class="ui-label"><span data-i18n="demo.patient"></span> <span class="tag" data-i18n="demo.tag"></span></div>
-        <div class="doc"><span class="av">AK</span><div><b>Dr. Aziz Karimov</b><span data-i18n="demo.dentist"></span></div></div>
-        <div class="seg" role="group"><button type="button" id="type-clinic" aria-pressed="true" data-i18n="demo.clinic"></button><button type="button" id="type-video" aria-pressed="false" data-i18n="demo.video"></button></div>
-        <p class="lbl" data-i18n="demo.times"></p>
-        <div class="slots" id="slots"></div>
-        <p class="note" role="status"><svg width="18" height="18" style="color:var(--teal-text);flex:none"><use href="#cal"/></svg><span id="patient-note"></span></p>
-      </div>
-      <div class="ui" data-r="r">
-        <div class="ui-label"><span data-i18n="demo.doctor"></span> <span class="tag" data-i18n="demo.schedule"></span></div>
-        <div class="kpis"><div><b id="kpi-visits">4</b><span data-i18n="demo.k1"></span></div><div><b>3</b><span data-i18n="demo.k2"></span></div><div><b>2</b><span data-i18n="demo.k3"></span></div></div>
-        <div class="rows" id="rows"></div>
-      </div>
+    <div class="seg" id="pair-tabs" role="group" data-r><button type="button" aria-pressed="true" data-i18n="pair.t1"></button><button type="button" aria-pressed="false" data-i18n="pair.t2"></button><button type="button" aria-pressed="false" data-i18n="pair.t3"></button></div>
+    <div class="pair" id="pair">
+      <figure><figcaption class="tag" data-i18n="pair.patient"></figcaption><div class="phone" data-cycle="p-book,p-video,p-docs" data-manual></div></figure>
+      <span class="wire" aria-hidden="true"><span class="dash"><i></i></span><span class="pkt"><b><svg width="16" height="16"><use id="pair-ico" href="#cal"/></svg></b></span></span>
+      <figure><figcaption class="tag" data-i18n="pair.doctor"></figcaption><div class="phone is-doc" data-cycle="d-cal,d-video,d-ehr" data-manual></div></figure>
     </div>
-    <p class="cap" data-i18n="demo.cap"></p>
+    <p class="pair-cap" id="pair-cap"></p>
   </div></div></div>
 
   <div class="blk alt"><div class="wrap"><div class="sheet two" id="ai">
