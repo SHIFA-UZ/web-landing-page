@@ -9,17 +9,12 @@
 @import url("components/nav.css?v=2");
 @import url("components/hero.css?v=2");
 @import url("components/phone.css?v=2");
-@import url("components/marquee.css?v=2");
 @import url("components/pair.css?v=2");
 @import url("components/chat.css?v=2");
 @import url("components/facts.css?v=2");
-@import url("components/quotes.css?v=2");
 @import url("components/twin.css?v=2");
 @import url("components/download.css?v=2");
-@import url("components/showcase.css?v=2");
 @import url("components/cycle.css?v=2");
-@import url("components/timeline.css?v=2");
-@import url("components/tickets.css?v=2");
 @import url("components/team.css?v=2");
 @import url("components/offices.css?v=2");
 @import url("components/contact.css?v=2");
@@ -27,5 +22,6 @@
 @import url("components/next.css?v=2");
 @import url("components/footer.css?v=2");
 @import url("components/consent.css?v=2");
+@import url("components/frame.css?v=2");
 
 @import url("motion.css?v=2");
