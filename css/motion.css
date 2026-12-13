@@ -120,8 +120,8 @@
   position: fixed;
   inset: 0 0 auto 0;
   z-index: 50;
-  height: 4px;
-  background: var(--ink);
+  height: 3px;
+  background: var(--teal);
   transform: scaleX(0);
   transform-origin: left;
   view-transition-name: progress;

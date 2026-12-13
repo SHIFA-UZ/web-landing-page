@@ -353,3 +353,16 @@ h1, h2, h3 {
     color: var(--teal-text);
   }
 }
+
+/* a section set straight on the page background, without the card */
+.sheet.bare {
+  padding-inline: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* the tab switch needs its own fill once there is no card behind it */
+.sheet.bare .seg {
+  background: var(--surface);
+  box-shadow: var(--sh-card);
+}

@@ -1,11 +1,10 @@
 /* Page header: teal stage under the nav with the title, the logo watermark and (home only) the phone with notification chips. */
 
-/* slides up under the sticky nav (96px desktop, 140px when the nav wraps) */
+/* starts under the sticky header bar */
 .hero {
   position: relative;
   overflow: clip;
-  margin-top: -96px;
-  padding-top: calc(96px + clamp(36px, 7vh, 88px));
+  padding-top: clamp(36px, 7vh, 88px);
   padding-bottom: 0;
   border-radius: 0 0 var(--r-stage) var(--r-stage);
   background: var(--teal);
@@ -14,13 +13,6 @@
 
 .hero.sub {
   padding-bottom: clamp(40px, 7vh, 80px);
-}
-
-@media (max-width: 1100px) {
-  .hero {
-    margin-top: -140px;
-    padding-top: calc(140px + 36px);
-  }
 }
 
 .hero-in {
@@ -194,4 +186,101 @@
 
 .js .chip.c3 {
   animation-delay: 2.8s, 1.2s;
+}
+
+/* ---------- home: the page colour with pixel colour waves (main.js initHeroFx, after copyhaste.app) ----------
+   A WebGL canvas draws a 6px dot grid over --canvas; slow iridescent waves show through the dots and fade
+   out towards the bottom. A soft veil of the page colour behind the copy keeps the title and buttons readable.
+   Square bottom edge: the stage runs straight into the page. */
+.hero:not(.sub) {
+  border-radius: 0;
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+.hero-fx,
+.hero-veil {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.hero-fx {
+  display: block;
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+
+.hero-fx.ready {
+  opacity: 1;
+}
+
+/* no WebGL: a still wash in the same colours */
+.hero-fx.off {
+  opacity: 1;
+  background:
+    radial-gradient(60% 50% at 20% 10%, color-mix(in srgb, var(--teal) 28%, transparent), transparent 70%),
+    radial-gradient(50% 45% at 85% 20%, color-mix(in srgb, #7fe0d9 30%, transparent), transparent 70%);
+}
+
+.hero-veil {
+  background:
+    radial-gradient(52% 44% at 50% 24%, color-mix(in srgb, var(--canvas) 78%, transparent) 0%, color-mix(in srgb, var(--canvas) 40%, transparent) 55%, transparent 100%),
+    linear-gradient(180deg, transparent 72%, var(--canvas) 100%);
+}
+
+.hero:not(.sub) .hero-in {
+  position: relative;
+}
+
+.hero:not(.sub) .lede {
+  color: var(--ink2);
+}
+
+.hero:not(.sub) .wm {
+  display: none;
+}
+
+.hero:not(.sub) .disc {
+  background: color-mix(in srgb, var(--teal) 16%, transparent);
+}
+
+/* buttons on the page colour: the regular teal pair, not the white-on-teal ones */
+.hero:not(.sub) .btn {
+  background: var(--teal);
+  color: var(--on-teal);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--teal) 35%, transparent);
+}
+
+.hero:not(.sub) .btn.ghost {
+  background: color-mix(in srgb, var(--canvas) 70%, transparent);
+  color: var(--teal-text);
+  box-shadow: inset 0 0 0 2px var(--teal);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hero:not(.sub) .btn:hover {
+    background: var(--teal-70);
+  }
+
+  .hero:not(.sub) .btn.ghost:hover {
+    background: var(--tint);
+  }
+}
+
+/* the phone sinks into the page instead of being cut off */
+.hero:not(.sub)::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 4;
+  height: 96px;
+  background: linear-gradient(180deg, transparent, var(--canvas));
+  pointer-events: none;
 }

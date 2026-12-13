@@ -177,3 +177,35 @@
   width: min(250px, 60%);
   height: auto;
 }
+
+/* the 3D twin (js/twin3d.js): its canvas covers the illustration, which keeps the box's size */
+.twin-fig.is-3d {
+  aspect-ratio: 538 / 720;
+}
+
+.twin-gl {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.twin-fig.grab .twin-gl {
+  cursor: grabbing;
+}
+
+.twin-fig.is-3d .dot {
+  z-index: 1;
+  pointer-events: none;
+  transition: transform 300ms var(--ease-out), opacity 160ms linear;
+}
+
+/* with a mouse the twin follows the pointer instead of being dragged */
+@media (hover: hover) and (pointer: fine) {
+  .twin-gl {
+    cursor: default;
+  }
+}
